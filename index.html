@@ -1,0 +1,2116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen de Matrices — Álgebra Lineal (Avanzado)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2E4B;
+    --ink-soft:#3C5170;
+    --paper:#FBFCFE;
+    --grid-line:#D7E3EC;
+    --grid-line-strong:#B9CBDA;
+    --margin-red:#C1442D;
+    --green:#1E7B34;
+    --red:#B23A2F;
+    --gold:#C9963B;
+    --stamp-bg:#FBEEB5;
+    --sec-a:#5B4B9A;
+    --sec-b:#1B8A7A;
+    --sec-c:#C97A2B;
+    --sec-d:#B23B6B;
+  }
+  .top-strip{
+    position:fixed; top:0; left:0; right:0; height:6px; z-index:60;
+    background: linear-gradient(90deg,
+      var(--sec-a) 0 25%, var(--sec-b) 25% 50%, var(--sec-c) 50% 75%, var(--sec-d) 75% 100%);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background-color:var(--paper);
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 26px 26px;
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    line-height:1.55;
+  }
+  .page{ max-width:900px; margin:0 auto; position:relative; padding:44px 32px 90px 76px; }
+  .margin-rule{ position:absolute; top:0; bottom:0; left:44px; width:2px;
+    background: repeating-linear-gradient(to bottom, var(--margin-red) 0 10px, transparent 10px 16px); }
+  .score-badge{ position:fixed; top:18px; right:18px; background:var(--stamp-bg); border:2px dashed var(--ink);
+    color:var(--ink); font-family:'JetBrains Mono', monospace; font-weight:600; font-size:0.82rem;
+    padding:8px 14px; border-radius:3px; transform:rotate(-4deg); z-index:50; box-shadow:2px 2px 0 rgba(27,46,75,0.12); }
+  .exam-header{ text-align:center; padding-bottom:18px; border-bottom:2px solid var(--ink); margin-bottom:30px;}
+  .eyebrow{ font-family:'JetBrains Mono', monospace; font-size:0.78rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-soft);}
+  h1{ font-family:'Lora', serif; font-size:2.05rem; margin:8px 0 6px; color:var(--ink); }
+  .subtitle{ color:var(--ink-soft); font-size:0.98rem; max-width:600px; margin:0 auto; }
+  .instructions{ background:#fff; border:1px solid var(--grid-line-strong); border-radius:6px;
+    padding:16px 20px; margin-bottom:34px; font-size:0.93rem; color:var(--ink-soft); }
+  .instructions b{color:var(--ink);}
+  .section-title{ font-family:'Lora', serif; font-weight:600; font-size:1.32rem; color:var(--ink);
+    margin:46px 0 4px; padding-bottom:8px; border-bottom:3px double var(--ink); }
+  .section-title.sec-a{ color:var(--sec-a); border-bottom-color:var(--sec-a); }
+  .section-title.sec-b{ color:var(--sec-b); border-bottom-color:var(--sec-b); }
+  .section-title.sec-c{ color:var(--sec-c); border-bottom-color:var(--sec-c); }
+  .section-title.sec-d{ color:var(--sec-d); border-bottom-color:var(--sec-d); }
+  .section-sub{ font-size:0.88rem; color:var(--ink-soft); margin-bottom:18px; }
+  .question{ background:#fff; border:1px solid var(--grid-line-strong); border-left:4px solid var(--grid-line-strong); border-radius:6px;
+    padding:20px 22px; margin:16px 0; box-shadow:2px 2px 0 rgba(27,46,75,0.05); }
+  .question.sec-a{ border-left-color:var(--sec-a); }
+  .question.sec-b{ border-left-color:var(--sec-b); }
+  .question.sec-c{ border-left-color:var(--sec-c); }
+  .question.sec-d{ border-left-color:var(--sec-d); }
+  .q-number{ font-family:'Lora', serif; font-weight:600; color:#fff; font-size:0.92rem;
+    display:inline-block; padding:2px 12px; border-radius:12px; margin-bottom:8px; background:var(--ink-soft);}
+  .q-number.sec-a{ background:var(--sec-a); }
+  .q-number.sec-b{ background:var(--sec-b); }
+  .q-number.sec-c{ background:var(--sec-c); }
+  .q-number.sec-d{ background:var(--sec-d); }
+  .q-text{ margin:6px 0 14px; font-size:0.98rem;}
+  .options{ display:flex; flex-direction:column; gap:8px; margin-bottom:14px;}
+  .option{ display:flex; align-items:flex-start; gap:8px; font-size:0.95rem; cursor:pointer;}
+  .option input{ margin-top:4px; accent-color:var(--ink);}
+  .matrix{ display:inline-flex; align-items:stretch; margin:10px 12px 10px 0; vertical-align:middle;}
+  .bracket{ width:9px; border-top:3px solid var(--ink); border-bottom:3px solid var(--ink); }
+  .bracket.left{ border-left:3px solid var(--ink);}
+  .bracket.right{ border-right:3px solid var(--ink);}
+  .matrix-cells{ display:grid; gap:8px; padding:8px 10px; align-items:center;}
+  .cell{ font-family:'JetBrains Mono', monospace; font-size:1.0rem; text-align:center; min-width:32px;}
+  input.cell{ width:44px; height:38px; border:1px solid var(--grid-line-strong); background:#fff;
+    text-align:center; font-family:'JetBrains Mono', monospace; font-size:0.95rem; border-radius:4px; color:var(--ink);}
+  input.cell:focus{ outline:3px solid var(--gold); outline-offset:1px; border-color:var(--gold);}
+  .op-symbol{ font-family:'Lora', serif; font-size:1.35rem; margin:0 6px; align-self:center; color:var(--ink-soft);}
+  .row-inline{ display:flex; align-items:center; flex-wrap:wrap; margin:12px 0;}
+  .system-block{ font-family:'JetBrains Mono', monospace; font-size:1rem; background:var(--paper);
+    border:1px dashed var(--grid-line-strong); border-radius:6px; padding:14px 20px; margin:12px 0; display:inline-block;}
+  .system-block div{ padding:2px 0;}
+  .var-inputs{ display:flex; gap:16px; flex-wrap:wrap; margin:14px 0;}
+  .var-input-group{ display:flex; align-items:center; gap:8px; font-family:'JetBrains Mono', monospace;}
+  .var-input-group input{ width:70px; height:38px; border:1px solid var(--grid-line-strong); border-radius:4px;
+    text-align:center; font-family:'JetBrains Mono', monospace; font-size:1rem; color:var(--ink);}
+  .var-input-group input:focus{ outline:3px solid var(--gold); outline-offset:1px; border-color:var(--gold);}
+  .btn{ background: var(--sec-b); color:#fff; border:none; padding:9px 18px; border-radius:4px;
+    cursor:pointer; font-family:'Inter', sans-serif; font-weight:600; font-size:0.86rem; margin-right:10px; margin-bottom:6px;}
+  .btn:hover{ background:#136156; }
+  .btn:focus-visible{ outline:3px solid var(--gold); outline-offset:2px;}
+  .btn.secondary{ background:transparent; border:1.5px solid var(--sec-b); color:var(--sec-b);}
+  .btn.secondary:hover{ background:rgba(27,138,122,0.08); }
+  .feedback{ margin-top:10px; font-size:0.92rem; font-weight:600; min-height:1.2em;}
+  .feedback.correct{ color:var(--green); }
+  .feedback.incorrect{ color:var(--red); }
+  .solution{ display:none; margin-top:14px; padding:12px 16px; background:var(--paper);
+    border-left:3px solid var(--gold); font-size:0.9rem; color:var(--ink-soft); border-radius:0 4px 4px 0;}
+  .solution.open{ display:block; }
+  .solution p{ margin:6px 0; }
+  .hint{ font-size:0.85rem; color:var(--ink-soft); font-style:italic; margin:6px 0 12px;}
+  .aug-label{ font-family:'JetBrains Mono', monospace; font-size:0.78rem; color:var(--ink-soft); text-align:center; margin-bottom:4px;}
+  .final-cta{ text-align:center; margin:50px 0 30px;}
+  #summarySection{ text-align:center; padding:30px 20px; border-top:2px solid var(--ink); margin-top:20px;}
+  .grade-circle{ font-family:'Kalam', cursive; color:var(--margin-red); font-size:2.5rem; font-weight:700;
+    border:4px solid var(--margin-red); border-radius:50%; width:150px; height:150px;
+    display:flex; align-items:center; justify-content:center; transform:rotate(-7deg); margin:16px auto; background:transparent;}
+  .grade-comment{ font-family:'Kalam', cursive; color:var(--margin-red); font-size:1.35rem; transform:rotate(-2deg); display:inline-block; margin-top:6px;}
+  .answered-note{ font-size:0.85rem; color:var(--ink-soft); margin-top:6px; }
+  .watermark{
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-3deg);
+    font-family: 'Kalam', cursive;
+    font-size: 1rem;
+    color: var(--ink-soft);
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 40;
+    user-select: none;
+  }
+  @media (max-width:600px){
+    .page{ padding:34px 16px 70px 46px; }
+    .margin-rule{ left:26px; }
+    h1{ font-size:1.5rem; }
+    input.cell{ width:36px; height:34px; font-size:0.82rem;}
+    .cell{ min-width:26px; font-size:0.82rem;}
+    .score-badge{ font-size:0.68rem; padding:6px 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="top-strip"></div>
+<div class="margin-rule"></div>
+<div class="score-badge" id="scoreBadge">Puntaje: 0/66</div>
+<div class="watermark">Oscar Montes</div>
+
+<div class="page">
+
+  <div class="exam-header">
+    <div class="eyebrow">Álgebra Lineal · Unidad de Matrices · Nivel avanzado</div>
+    <h1>Examen de Matrices</h1>
+    <p class="subtitle">Operaciones combinadas, transpuestas, determinantes con parámetros, inversas, ecuaciones matriciales y sistemas 3×3 que tú mismo debes plantear y resolver por el método de Gauss.</p>
+  </div>
+
+  <div class="instructions">
+    <b>Instrucciones:</b> Responde cada pregunta y presiona "Verificar" para obtener retroalimentación inmediata. En los problemas de aplicación, primero debes <b>plantear tú mismo</b> el sistema de ecuaciones (como matriz aumentada) antes de resolverlo — no se te dará el sistema armado. Puedes corregir tus respuestas y volver a verificar. El puntaje se actualiza en la esquina superior.
+  </div>
+
+  <div style="text-align:center; margin-bottom:30px;">
+    <button class="btn secondary" onclick="generateNewExam()">🔄 Generar nuevo examen (nuevos números)</button>
+  </div>
+
+  <!-- ================= SECCIÓN A: CONCEPTOS ================= -->
+  <div class="section-title">Sección A · Preguntas de concepto</div>
+  <div class="section-sub">Razonamiento sobre propiedades de matrices, determinantes y sistemas.</div>
+
+  <div class="question" id="q-c1">
+    <div class="q-number">1.</div>
+    <p class="q-text">Si A es una matriz cuadrada de orden n con det(A) = d, ¿cuál es det(kA) para un escalar k?</p>
+    <div class="options">
+      <label class="option"><input type="radio" name="c1" value="a"> k · d</label>
+      <label class="option"><input type="radio" name="c1" value="b"> k<sup>n</sup> · d</label>
+      <label class="option"><input type="radio" name="c1" value="c"> k<sup>2</sup> · d</label>
+      <label class="option"><input type="radio" name="c1" value="d"> d (no cambia)</label>
+    </div>
+    <button class="btn" onclick="checkConcept('c1','b','Al multiplicar una matriz n×n por un escalar k, cada una de las n filas queda multiplicada por k, por lo que el determinante se multiplica por k elevado a la n: det(kA) = k^n · det(A).')">Verificar</button>
+    <div class="feedback" id="c1-fb"></div>
+  </div>
+
+  <div class="question" id="q-c2">
+    <div class="q-number">2.</div>
+    <p class="q-text">Si A y B son matrices invertibles del mismo tamaño, ¿cuál es (A·B)<sup>-1</sup>?</p>
+    <div class="options">
+      <label class="option"><input type="radio" name="c2" value="a"> A<sup>-1</sup> · B<sup>-1</sup></label>
+      <label class="option"><input type="radio" name="c2" value="b"> B<sup>-1</sup> · A<sup>-1</sup></label>
+      <label class="option"><input type="radio" name="c2" value="c"> (A·B)<sup>T</sup></label>
+      <label class="option"><input type="radio" name="c2" value="d"> A<sup>-1</sup> + B<sup>-1</sup></label>
+    </div>
+    <button class="btn" onclick="checkConcept('c2','b','La inversa de un producto es el producto de las inversas en orden inverso: (AB)^-1 = B^-1 · A^-1, análogo a la propiedad de la transpuesta.')">Verificar</button>
+    <div class="feedback" id="c2-fb"></div>
+  </div>
+
+  <div class="question" id="q-c3">
+    <div class="q-number">3.</div>
+    <p class="q-text">Si det(A) = 0 para la matriz de coeficientes de un sistema Ax = b, ¿qué se puede afirmar sobre el sistema?</p>
+    <div class="options">
+      <label class="option"><input type="radio" name="c3" value="a"> Siempre tiene solución única</label>
+      <label class="option"><input type="radio" name="c3" value="b"> Nunca tiene solución</label>
+      <label class="option"><input type="radio" name="c3" value="c"> No tiene solución única: es incompatible o tiene infinitas soluciones</label>
+      <label class="option"><input type="radio" name="c3" value="d"> Siempre tiene solo la solución trivial</label>
+    </div>
+    <button class="btn" onclick="checkConcept('c3','c','Cuando det(A)=0, la matriz no es invertible, por lo que el sistema no puede tener solución única: será incompatible (sin solución) o compatible indeterminado (infinitas soluciones), dependiendo del vector b.')">Verificar</button>
+    <div class="feedback" id="c3-fb"></div>
+  </div>
+
+  <div class="question" id="q-c4">
+    <div class="q-number">4.</div>
+    <p class="q-text">Una matriz cuadrada A es simétrica si:</p>
+    <div class="options">
+      <label class="option"><input type="radio" name="c4" value="a"> A = A<sup>-1</sup></label>
+      <label class="option"><input type="radio" name="c4" value="b"> A = A<sup>T</sup></label>
+      <label class="option"><input type="radio" name="c4" value="c"> A = -A<sup>T</sup></label>
+      <label class="option"><input type="radio" name="c4" value="d"> det(A) = 1</label>
+    </div>
+    <button class="btn" onclick="checkConcept('c4','b','Una matriz simétrica cumple A = A^T, es decir, es igual a su propia transpuesta: el elemento a_ij siempre es igual a a_ji.')">Verificar</button>
+    <div class="feedback" id="c4-fb"></div>
+  </div>
+
+  <div class="question" id="q-c5">
+    <div class="q-number">5.</div>
+    <p class="q-text">Durante la eliminación de Gauss en un sistema 3×3 obtienes la fila [0 &nbsp; 0 &nbsp; 0 &nbsp;|&nbsp; 5]. El sistema es:</p>
+    <div class="options">
+      <label class="option"><input type="radio" name="c5" value="a"> Compatible determinado (solución única)</label>
+      <label class="option"><input type="radio" name="c5" value="b"> Compatible indeterminado (infinitas soluciones)</label>
+      <label class="option"><input type="radio" name="c5" value="c"> Incompatible (sin solución)</label>
+      <label class="option"><input type="radio" name="c5" value="d"> Homogéneo</label>
+    </div>
+    <button class="btn" onclick="checkConcept('c5','c','La fila representa la ecuación 0x+0y+0z=5, es decir 0=5, una contradicción. Esto indica que el sistema es incompatible: no tiene solución.')">Verificar</button>
+    <div class="feedback" id="c5-fb"></div>
+  </div>
+
+  <div class="question" id="q-c6">
+    <div class="q-number">6.</div>
+    <p class="q-text">Durante la eliminación de Gauss en un sistema 3×3 obtienes la fila [0 &nbsp; 0 &nbsp; 0 &nbsp;|&nbsp; 0]. Esto sugiere que el sistema es:</p>
+    <div class="options">
+      <label class="option"><input type="radio" name="c6" value="a"> Incompatible</label>
+      <label class="option"><input type="radio" name="c6" value="b"> Compatible determinado</label>
+      <label class="option"><input type="radio" name="c6" value="c"> Compatible indeterminado (una variable queda libre)</label>
+      <label class="option"><input type="radio" name="c6" value="d"> No tiene solución</label>
+    </div>
+    <button class="btn" onclick="checkConcept('c6','c','La fila 0=0 no aporta información nueva: el sistema tiene menos ecuaciones independientes que incógnitas, por lo que queda al menos una variable libre y existen infinitas soluciones.')">Verificar</button>
+    <div class="feedback" id="c6-fb"></div>
+  </div>
+
+  <div class="question" id="q-c7">
+    <div class="q-number">7.</div>
+    <p class="q-text">El rango de una matriz identidad I<sub>n</sub> es:</p>
+    <div class="options">
+      <label class="option"><input type="radio" name="c7" value="a"> 0</label>
+      <label class="option"><input type="radio" name="c7" value="b"> 1</label>
+      <label class="option"><input type="radio" name="c7" value="c"> n</label>
+      <label class="option"><input type="radio" name="c7" value="d"> n - 1</label>
+    </div>
+    <button class="btn" onclick="checkConcept('c7','c','Todas las filas de I_n son linealmente independientes entre sí, por lo que su rango es igual a su orden n.')">Verificar</button>
+    <div class="feedback" id="c7-fb"></div>
+  </div>
+
+  <div class="question" id="q-c8">
+    <div class="q-number">8.</div>
+    <p class="q-text">Si A es invertible, ¿cuál es (A<sup>-1</sup>)<sup>-1</sup>?</p>
+    <div class="options">
+      <label class="option"><input type="radio" name="c8" value="a"> A</label>
+      <label class="option"><input type="radio" name="c8" value="b"> A<sup>T</sup></label>
+      <label class="option"><input type="radio" name="c8" value="c"> I</label>
+      <label class="option"><input type="radio" name="c8" value="d"> 0</label>
+    </div>
+    <button class="btn" onclick="checkConcept('c8','a','La inversa de la inversa regresa a la matriz original: (A^-1)^-1 = A, igual que en los números reales (1/(1/x) = x).')">Verificar</button>
+    <div class="feedback" id="c8-fb"></div>
+  </div>
+
+  <div class="question" id="q-c9">
+    <div class="q-number">9.</div>
+    <p class="q-text">¿Cuál de las siguientes NO es una operación elemental válida al aplicar el método de Gauss?</p>
+    <div class="options">
+      <label class="option"><input type="radio" name="c9" value="a"> Intercambiar dos filas entre sí</label>
+      <label class="option"><input type="radio" name="c9" value="b"> Multiplicar una fila por un escalar distinto de cero</label>
+      <label class="option"><input type="radio" name="c9" value="c"> Sumar a una fila un múltiplo de otra fila</label>
+      <label class="option"><input type="radio" name="c9" value="d"> Multiplicar una fila por otra fila</label>
+    </div>
+    <button class="btn" onclick="checkConcept('c9','d','Las operaciones elementales válidas son: intercambiar filas, escalar una fila por un número distinto de cero, y sumar a una fila un múltiplo de otra. Multiplicar una fila por otra fila no es una operación elemental y no preserva el conjunto solución del sistema.')">Verificar</button>
+    <div class="feedback" id="c9-fb"></div>
+  </div>
+
+  <!-- ================= SECCIÓN B: MECÁNICA ================= -->
+  <div class="section-title">Sección B · Desarrollo mecánico</div>
+  <div class="section-sub">Operaciones combinadas, determinantes con parámetros, inversas y ecuaciones matriciales.</div>
+
+  <div class="question" id="q-m1">
+    <div class="q-number">10.</div>
+    <p class="q-text">Calcula 2A − 3B:</p>
+    <div class="hint" id="m1-hint">Los valores de A y B se generan al azar cada vez que cargas la página.</div>
+    <div class="row-inline">
+      <span class="op-symbol">2</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(2,32px);"><span class="cell" id="m1-A0">1</span><span class="cell" id="m1-A1">-2</span><span class="cell" id="m1-A2">3</span><span class="cell" id="m1-A3">0</span></span><span class="bracket right"></span></span>
+      <span class="op-symbol">− 3</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(2,32px);"><span class="cell" id="m1-B0">2</span><span class="cell" id="m1-B1">1</span><span class="cell" id="m1-B2">-1</span><span class="cell" id="m1-B3">4</span></span><span class="bracket right"></span></span>
+      <span class="op-symbol">=</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(2,44px);">
+        <input class="cell" id="m1-0"><input class="cell" id="m1-1"><input class="cell" id="m1-2"><input class="cell" id="m1-3">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('m1', m1Expected)">Verificar</button>
+    <button class="btn secondary" onclick="toggleSolution('m1-sol')">Ver solución</button>
+    <div class="feedback" id="m1-fb"></div>
+    <div class="solution" id="m1-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-m2">
+    <div class="q-number">11.</div>
+    <p class="q-text">Calcula el producto A·B (matrices 3×3):</p>
+    <div class="hint" id="m2-hint">Los valores de A y B se generan al azar cada vez que cargas la página.</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(3,32px);"><span class="cell" id="m2-A0">1</span><span class="cell" id="m2-A1">0</span><span class="cell" id="m2-A2">2</span><span class="cell" id="m2-A3">-1</span><span class="cell" id="m2-A4">3</span><span class="cell" id="m2-A5">1</span><span class="cell" id="m2-A6">0</span><span class="cell" id="m2-A7">2</span><span class="cell" id="m2-A8">1</span></span><span class="bracket right"></span></span>
+      <span class="op-symbol">·</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(3,32px);"><span class="cell" id="m2-B0">3</span><span class="cell" id="m2-B1">1</span><span class="cell" id="m2-B2">0</span><span class="cell" id="m2-B3">2</span><span class="cell" id="m2-B4">-1</span><span class="cell" id="m2-B5">2</span><span class="cell" id="m2-B6">1</span><span class="cell" id="m2-B7">0</span><span class="cell" id="m2-B8">1</span></span><span class="bracket right"></span></span>
+    </div>
+    <div class="row-inline">
+      <span class="op-symbol">=</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(3,44px);">
+        <input class="cell" id="m2-0"><input class="cell" id="m2-1"><input class="cell" id="m2-2">
+        <input class="cell" id="m2-3"><input class="cell" id="m2-4"><input class="cell" id="m2-5">
+        <input class="cell" id="m2-6"><input class="cell" id="m2-7"><input class="cell" id="m2-8">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('m2', m2Expected)">Verificar</button>
+    <button class="btn secondary" onclick="toggleSolution('m2-sol')">Ver solución</button>
+    <div class="feedback" id="m2-fb"></div>
+    <div class="solution" id="m2-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-m3">
+    <div class="q-number">12.</div>
+    <p class="q-text">Encuentra la transpuesta A<sup>T</sup> (nota que cambian las dimensiones):</p>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(3,32px);"><span class="cell" id="m3-g0">1</span><span class="cell" id="m3-g1">2</span><span class="cell" id="m3-g2">3</span><span class="cell" id="m3-g3">4</span><span class="cell" id="m3-g4">5</span><span class="cell" id="m3-g5">6</span></span><span class="bracket right"></span></span>
+      <span class="op-symbol">→ A<sup>T</sup> =</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(2,44px);">
+        <input class="cell" id="m3-0"><input class="cell" id="m3-1"><input class="cell" id="m3-2"><input class="cell" id="m3-3"><input class="cell" id="m3-4"><input class="cell" id="m3-5">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('m3', m3Expected)">Verificar</button>
+    <button class="btn secondary" onclick="toggleSolution('m3-sol')">Ver solución</button>
+    <div class="feedback" id="m3-fb"></div>
+    <div class="solution" id="m3-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-m4">
+    <div class="q-number">13.</div>
+    <p class="q-text">Encuentra el valor de la constante k para que la siguiente matriz sea singular (no invertible), es decir, det(A) = 0:</p>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(3,32px);"><span class="cell" id="m4-c0">2</span><span class="cell" id="m4-c1">0</span><span class="cell" id="m4-c2">k</span><span class="cell" id="m4-c3">1</span><span class="cell" id="m4-c4">3</span><span class="cell" id="m4-c5">1</span><span class="cell" id="m4-c6">0</span><span class="cell" id="m4-c7">1</span><span class="cell" id="m4-c8">2</span></span><span class="bracket right"></span></span>
+      <span class="op-symbol">k =</span>
+      <input class="cell" id="m4-0" style="width:60px;height:40px;">
+    </div>
+    <button class="btn" onclick="checkMatrix('m4', m4Expected)">Verificar</button>
+    <button class="btn secondary" onclick="toggleSolution('m4-sol')">Ver solución</button>
+    <div class="feedback" id="m4-fb"></div>
+    <div class="solution" id="m4-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-m5">
+    <div class="q-number">14.</div>
+    <p class="q-text">Calcula el determinante:</p>
+    <div class="row-inline">
+      <span>det</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(3,32px);"><span class="cell" id="m5-g0">1</span><span class="cell" id="m5-g1">2</span><span class="cell" id="m5-g2">3</span><span class="cell" id="m5-g3">0</span><span class="cell" id="m5-g4">1</span><span class="cell" id="m5-g5">4</span><span class="cell" id="m5-g6">5</span><span class="cell" id="m5-g7">6</span><span class="cell" id="m5-g8">0</span></span><span class="bracket right"></span></span>
+      <span class="op-symbol">=</span>
+      <input class="cell" id="m5-0" style="width:60px;height:40px;">
+    </div>
+    <button class="btn" onclick="checkMatrix('m5', m5Expected)">Verificar</button>
+    <button class="btn secondary" onclick="toggleSolution('m5-sol')">Ver solución</button>
+    <div class="feedback" id="m5-fb"></div>
+    <div class="solution" id="m5-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-m6">
+    <div class="q-number">15.</div>
+    <p class="q-text">Encuentra la matriz inversa A<sup>-1</sup> (usa cofactores/adjunta o Gauss-Jordan):</p>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(3,32px);"><span class="cell" id="m6-g0">1</span><span class="cell" id="m6-g1">2</span><span class="cell" id="m6-g2">3</span><span class="cell" id="m6-g3">0</span><span class="cell" id="m6-g4">1</span><span class="cell" id="m6-g5">4</span><span class="cell" id="m6-g6">5</span><span class="cell" id="m6-g7">6</span><span class="cell" id="m6-g8">0</span></span><span class="bracket right"></span></span>
+      <span class="op-symbol">A<sup>-1</sup> =</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(3,44px);">
+        <input class="cell" id="m6-0"><input class="cell" id="m6-1"><input class="cell" id="m6-2">
+        <input class="cell" id="m6-3"><input class="cell" id="m6-4"><input class="cell" id="m6-5">
+        <input class="cell" id="m6-6"><input class="cell" id="m6-7"><input class="cell" id="m6-8">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('m6', m6Expected)">Verificar</button>
+    <button class="btn secondary" onclick="toggleSolution('m6-sol')">Ver solución</button>
+    <div class="feedback" id="m6-fb"></div>
+    <div class="solution" id="m6-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-m7">
+    <div class="q-number">16.</div>
+    <p class="q-text">Encuentra la matriz X que satisface la ecuación matricial 2X − A = B:</p>
+    <div class="row-inline">
+      <span class="op-symbol">2X −</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(2,32px);"><span class="cell" id="m7-A0">4</span><span class="cell" id="m7-A1">2</span><span class="cell" id="m7-A2">6</span><span class="cell" id="m7-A3">-2</span></span><span class="bracket right"></span></span>
+      <span class="op-symbol">=</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(2,32px);"><span class="cell" id="m7-B0">2</span><span class="cell" id="m7-B1">6</span><span class="cell" id="m7-B2">0</span><span class="cell" id="m7-B3">4</span></span><span class="bracket right"></span></span>
+    </div>
+    <div class="row-inline">
+      <span class="op-symbol">X =</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(2,44px);">
+        <input class="cell" id="m7-0"><input class="cell" id="m7-1"><input class="cell" id="m7-2"><input class="cell" id="m7-3">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('m7', m7Expected)">Verificar</button>
+    <button class="btn secondary" onclick="toggleSolution('m7-sol')">Ver solución</button>
+    <div class="feedback" id="m7-fb"></div>
+    <div class="solution" id="m7-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-m8">
+    <div class="q-number">17.</div>
+    <p class="q-text">Encuentra la matriz X que satisface AX = B, usando la inversa de A:</p>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(2,32px);"><span class="cell" id="m8-A0">2</span><span class="cell" id="m8-A1">1</span><span class="cell" id="m8-A2">1</span><span class="cell" id="m8-A3">1</span></span><span class="bracket right"></span></span>
+      <span class="op-symbol">X =</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(2,32px);"><span class="cell" id="m8-B0">5</span><span class="cell" id="m8-B1">4</span><span class="cell" id="m8-B2">3</span><span class="cell" id="m8-B3">2</span></span><span class="bracket right"></span></span>
+    </div>
+    <div class="hint">Recuerda: X = A<sup>-1</sup>·B, no B·A<sup>-1</sup> (el orden importa).</div>
+    <div class="row-inline">
+      <span class="op-symbol">X =</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(2,44px);">
+        <input class="cell" id="m8-0"><input class="cell" id="m8-1"><input class="cell" id="m8-2"><input class="cell" id="m8-3">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('m8', m8Expected)">Verificar</button>
+    <button class="btn secondary" onclick="toggleSolution('m8-sol')">Ver solución</button>
+    <div class="feedback" id="m8-fb"></div>
+    <div class="solution" id="m8-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-m9">
+    <div class="q-number">18.</div>
+    <p class="q-text">Encuentra la matriz X que satisface X<sup>T</sup> + A = B (nota que X tendrá dimensiones distintas a A y B):</p>
+    <div class="row-inline">
+      <span class="op-symbol">X<sup>T</sup> +</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(3,32px);"><span class="cell" id="m9-A0">1</span><span class="cell" id="m9-A1">2</span><span class="cell" id="m9-A2">3</span><span class="cell" id="m9-A3">4</span><span class="cell" id="m9-A4">5</span><span class="cell" id="m9-A5">6</span></span><span class="bracket right"></span></span>
+      <span class="op-symbol">=</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(3,32px);"><span class="cell" id="m9-B0">6</span><span class="cell" id="m9-B1">4</span><span class="cell" id="m9-B2">10</span><span class="cell" id="m9-B3">9</span><span class="cell" id="m9-B4">10</span><span class="cell" id="m9-B5">7</span></span><span class="bracket right"></span></span>
+    </div>
+    <div class="row-inline">
+      <span class="op-symbol">X (3×2) =</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(2,44px);">
+        <input class="cell" id="m9-0"><input class="cell" id="m9-1"><input class="cell" id="m9-2"><input class="cell" id="m9-3"><input class="cell" id="m9-4"><input class="cell" id="m9-5">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('m9', m9Expected)">Verificar</button>
+    <button class="btn secondary" onclick="toggleSolution('m9-sol')">Ver solución</button>
+    <div class="feedback" id="m9-fb"></div>
+    <div class="solution" id="m9-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-m10">
+    <div class="q-number">19.</div>
+    <p class="q-text">Encuentra el valor de la constante k para que la siguiente matriz sea simétrica:</p>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(3,44px);"><span class="cell" id="m10-c0">3</span><span class="cell" id="m10-c1">k+1</span><span class="cell" id="m10-c2">5</span><span class="cell" id="m10-c3">2k-1</span><span class="cell" id="m10-c4">4</span><span class="cell" id="m10-c5">7</span><span class="cell" id="m10-c6">5</span><span class="cell" id="m10-c7">7</span><span class="cell" id="m10-c8">2</span></span><span class="bracket right"></span></span>
+      <span class="op-symbol">k =</span>
+      <input class="cell" id="m10-0" style="width:60px;height:40px;">
+    </div>
+    <button class="btn" onclick="checkMatrix('m10', m10Expected)">Verificar</button>
+    <button class="btn secondary" onclick="toggleSolution('m10-sol')">Ver solución</button>
+    <div class="feedback" id="m10-fb"></div>
+    <div class="solution" id="m10-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-m11">
+    <div class="q-number">20.</div>
+    <p class="q-text">Encuentra la matriz inversa B<sup>-1</sup>:</p>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(2,32px);"><span class="cell" id="m11-B0">3</span><span class="cell" id="m11-B1">2</span><span class="cell" id="m11-B2">4</span><span class="cell" id="m11-B3">3</span></span><span class="bracket right"></span></span>
+      <span class="op-symbol">B<sup>-1</sup> =</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(2,44px);">
+        <input class="cell" id="m11-0"><input class="cell" id="m11-1"><input class="cell" id="m11-2"><input class="cell" id="m11-3">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('m11', m11Expected)">Verificar</button>
+    <button class="btn secondary" onclick="toggleSolution('m11-sol')">Ver solución</button>
+    <div class="feedback" id="m11-fb"></div>
+    <div class="solution" id="m11-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-m12">
+    <div class="q-number">21.</div>
+    <p class="q-text">Encuentra la matriz inversa C<sup>-1</sup> (usa cofactores/adjunta o Gauss-Jordan):</p>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(3,32px);"><span class="cell" id="m12-C0">1</span><span class="cell" id="m12-C1">1</span><span class="cell" id="m12-C2">1</span><span class="cell" id="m12-C3">0</span><span class="cell" id="m12-C4">2</span><span class="cell" id="m12-C5">1</span><span class="cell" id="m12-C6">1</span><span class="cell" id="m12-C7">0</span><span class="cell" id="m12-C8">1</span></span><span class="bracket right"></span></span>
+    </div>
+    <div class="row-inline">
+      <span class="op-symbol">C<sup>-1</sup> =</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(3,44px);">
+        <input class="cell" id="m12-0"><input class="cell" id="m12-1"><input class="cell" id="m12-2">
+        <input class="cell" id="m12-3"><input class="cell" id="m12-4"><input class="cell" id="m12-5">
+        <input class="cell" id="m12-6"><input class="cell" id="m12-7"><input class="cell" id="m12-8">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('m12', m12Expected)">Verificar</button>
+    <button class="btn secondary" onclick="toggleSolution('m12-sol')">Ver solución</button>
+    <div class="feedback" id="m12-fb"></div>
+    <div class="solution" id="m12-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-m13">
+    <div class="q-number">22.</div>
+    <p class="q-text">Calcula el producto D·E (nota que D es 2×3 y E es 3×2; verifica primero que las dimensiones sean compatibles):</p>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(3,32px);"><span class="cell" id="m13-D0">1</span><span class="cell" id="m13-D1">2</span><span class="cell" id="m13-D2">0</span><span class="cell" id="m13-D3">3</span><span class="cell" id="m13-D4">-1</span><span class="cell" id="m13-D5">4</span></span><span class="bracket right"></span></span>
+      <span class="op-symbol">·</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(2,32px);"><span class="cell" id="m13-E0">2</span><span class="cell" id="m13-E1">1</span><span class="cell" id="m13-E2">0</span><span class="cell" id="m13-E3">3</span><span class="cell" id="m13-E4">-1</span><span class="cell" id="m13-E5">2</span></span><span class="bracket right"></span></span>
+      <span class="op-symbol">=</span>
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(2,44px);">
+        <input class="cell" id="m13-0"><input class="cell" id="m13-1"><input class="cell" id="m13-2"><input class="cell" id="m13-3">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('m13', m13Expected)">Verificar</button>
+    <button class="btn secondary" onclick="toggleSolution('m13-sol')">Ver solución</button>
+    <div class="feedback" id="m13-fb"></div>
+    <div class="solution" id="m13-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <!-- ================= SECCIÓN D: SISTEMAS CON PARÁMETRO ================= -->
+  <div class="section-title">Sección C · Sistemas 3×3 con parámetro k</div>
+  <div class="section-sub">Analiza cómo el valor de la constante k determina el tipo de solución del sistema.</div>
+
+  <div class="question" id="q-p1">
+    <div class="q-number">23.</div>
+    <p class="q-text">Considera el sistema:</p>
+    <div class="system-block">
+      <div>x + y + z = <span id="p1-A">6</span></div>
+      <div>2x + 3y + z = <span id="p1-B">10</span></div>
+      <div>x + y + kz = k</div>
+    </div>
+    <p class="q-text">Reduce el sistema por Gauss dejando la tercera ecuación en función de k. ¿Para qué valor de k el sistema NO tiene solución?</p>
+    <div class="var-input-group"><label for="p1k-0">k =</label><input id="p1k-0"></div>
+    <button class="btn" style="margin-top:10px;" onclick="checkMatrix('p1k',[1])">Verificar</button>
+    <div class="feedback" id="p1k-fb"></div>
+    <p class="q-text" style="margin-top:16px;">Para todos los demás valores de k (k ≠ el que encontraste), el sistema tiene:</p>
+    <div class="options">
+      <label class="option"><input type="radio" name="p1" value="a"> Solución única</label>
+      <label class="option"><input type="radio" name="p1" value="b"> Infinitas soluciones</label>
+      <label class="option"><input type="radio" name="p1" value="c"> Ninguna solución</label>
+    </div>
+    <button class="btn" onclick="checkConcept('p1','a','Al restar R1 a R3 se obtiene (k−1)z = k−A (donde A es la constante de la primera ecuación). Como A≠1 en este sistema, si k=1 la ecuación se convierte en 0 = (un número distinto de cero), una contradicción: el sistema es incompatible. Para cualquier k≠1, el coeficiente (k−1) es distinto de cero, por lo que z (y luego x, y) quedan determinados de forma única.')">Verificar</button>
+    <div class="feedback" id="p1-fb"></div>
+    <button class="btn secondary" onclick="toggleSolution('p1-sol')">Ver solución completa</button>
+    <div class="solution" id="p1-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-p2">
+    <div class="q-number">24.</div>
+    <p class="q-text">Considera ahora el sistema:</p>
+    <div class="system-block">
+      <div>x + y + z = <span id="p2-A">1</span></div>
+      <div>2x + 3y + z = <span id="p2-B">10</span></div>
+      <div>x + y + kz = k</div>
+    </div>
+    <p class="q-text">¿Para qué valor de k el sistema tiene infinitas soluciones?</p>
+    <div class="var-input-group"><label for="p2k-0">k =</label><input id="p2k-0"></div>
+    <button class="btn" style="margin-top:10px;" onclick="checkMatrix('p2k',[1])">Verificar</button>
+    <div class="feedback" id="p2k-fb"></div>
+    <p class="q-text" style="margin-top:16px;">Para todos los demás valores de k (k ≠ el que encontraste), el sistema tiene:</p>
+    <div class="options">
+      <label class="option"><input type="radio" name="p2" value="a"> Solución única</label>
+      <label class="option"><input type="radio" name="p2" value="b"> Infinitas soluciones</label>
+      <label class="option"><input type="radio" name="p2" value="c"> Ninguna solución</label>
+    </div>
+    <button class="btn" onclick="checkConcept('p2','a','Al restar R1 a R3 se obtiene (k−1)z = k−A (donde A es la constante de la primera ecuación). Como A=1 en este sistema, si k=1 la ecuación se convierte en 0 = 0 (siempre verdadera): una variable queda libre y hay infinitas soluciones. Para cualquier k≠1, z queda determinado de forma única, y el sistema tiene solución única.')">Verificar</button>
+    <div class="feedback" id="p2-fb"></div>
+    <button class="btn secondary" onclick="toggleSolution('p2-sol')">Ver solución completa</button>
+    <div class="solution" id="p2-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <!-- ================= SECCIÓN C: APLICACIÓN ================= -->
+  <div class="section-title">Sección D · Problemas de aplicación</div>
+  <div class="section-sub">Lee cada problema, plantea tú mismo el sistema de ecuaciones como matriz aumentada 3×4 (orden de columnas: x, y, z, término independiente) y resuélvelo por el método de Gauss.</div>
+
+  <div class="question" id="q-a1">
+    <div class="q-number">25.</div>
+    <p class="q-text" id="a1-problem-text">
+      Las edades de tres hermanos suman 45 años. La edad del mayor es el doble de la edad del menor. La edad del mediano excede en 5 años a la edad del menor. Sean x, y, z las edades del mayor, del mediano y del menor, respectivamente.
+    </p>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila.</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a1-0"><input class="cell" id="a1-1"><input class="cell" id="a1-2"><input class="cell" id="a1-3">
+        <input class="cell" id="a1-4"><input class="cell" id="a1-5"><input class="cell" id="a1-6"><input class="cell" id="a1-7">
+        <input class="cell" id="a1-8"><input class="cell" id="a1-9"><input class="cell" id="a1-10"><input class="cell" id="a1-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a1', a1Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a1-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a1-x" id="a1-labelx">x (mayor) =</label><input id="a1-x"></div>
+      <div class="var-input-group"><label for="a1-y" id="a1-labely">y (mediano) =</label><input id="a1-y"></div>
+      <div class="var-input-group"><label for="a1-z" id="a1-labelz">z (menor) =</label><input id="a1-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a1', a1Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a1-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a1-solve-fb"></div>
+    <div class="solution" id="a1-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-a2">
+    <div class="q-number">26.</div>
+    <p class="q-text" id="a2-problem-text">
+      Un químico necesita preparar 100 litros de una mezcla con 34% de ácido combinando tres soluciones con 20%, 30% y 50% de concentración de ácido, respectivamente. Además, debe usar el doble de litros de la solución al 30% que de la solución al 50%. Sean x, y, z los litros de las soluciones al 20%, 30% y 50%, respectivamente.
+    </p>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila (puedes usar decimales para los porcentajes, ej. 20% = 0.2).</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a2-0"><input class="cell" id="a2-1"><input class="cell" id="a2-2"><input class="cell" id="a2-3">
+        <input class="cell" id="a2-4"><input class="cell" id="a2-5"><input class="cell" id="a2-6"><input class="cell" id="a2-7">
+        <input class="cell" id="a2-8"><input class="cell" id="a2-9"><input class="cell" id="a2-10"><input class="cell" id="a2-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a2', a2Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a2-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a2-x" id="a2-labelx">x (20%) =</label><input id="a2-x"></div>
+      <div class="var-input-group"><label for="a2-y" id="a2-labely">y (30%) =</label><input id="a2-y"></div>
+      <div class="var-input-group"><label for="a2-z" id="a2-labelz">z (50%) =</label><input id="a2-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a2', a2Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a2-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a2-solve-fb"></div>
+    <div class="solution" id="a2-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-a3">
+    <div class="q-number">27.</div>
+    <p class="q-text" id="a3-problem-text">
+      Una persona invirtió un total de $20,000 en tres fondos con tasas de interés anual del 4%, 6% y 8%. Al cabo de un año la ganancia total fue de $1,300. La cantidad invertida al 8% fue igual a la suma de las cantidades invertidas al 4% y al 6%. Sean x, y, z los montos invertidos al 4%, 6% y 8%, respectivamente.
+    </p>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila.</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a3-0"><input class="cell" id="a3-1"><input class="cell" id="a3-2"><input class="cell" id="a3-3">
+        <input class="cell" id="a3-4"><input class="cell" id="a3-5"><input class="cell" id="a3-6"><input class="cell" id="a3-7">
+        <input class="cell" id="a3-8"><input class="cell" id="a3-9"><input class="cell" id="a3-10"><input class="cell" id="a3-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a3', a3Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a3-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a3-x" id="a3-labelx">x (4%) =</label><input id="a3-x"></div>
+      <div class="var-input-group"><label for="a3-y" id="a3-labely">y (6%) =</label><input id="a3-y"></div>
+      <div class="var-input-group"><label for="a3-z" id="a3-labelz">z (8%) =</label><input id="a3-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a3', a3Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a3-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a3-solve-fb"></div>
+    <div class="solution" id="a3-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-a4">
+    <div class="q-number">28.</div>
+    <div id="a4-problem-block">
+      <p class="q-text">
+        Una fábrica produce tres tipos de piezas (P1, P2, P3) usando tres máquinas (A, B, C). Cada pieza requiere las siguientes horas en cada máquina:
+      </p>
+      <div class="system-block">
+        <div>Máquina A: 2h (P1) + 1h (P2) + 3h (P3) por unidad</div>
+        <div>Máquina B: 1h (P1) + 3h (P2) + 2h (P3) por unidad</div>
+        <div>Máquina C: 3h (P1) + 2h (P2) + 1h (P3) por unidad</div>
+      </div>
+      <p class="q-text">La fábrica dispone exactamente de 110 horas en la máquina A, 110 horas en la máquina B y 140 horas en la máquina C, y quiere usarlas por completo. Sean x, y, z el número de piezas P1, P2 y P3 a producir, respectivamente. (Observa que el total de horas usadas en cada máquina es el resultado de multiplicar la matriz de tiempos por el vector de producción.)</p>
+    </div>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila (una fila por máquina).</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a4-0"><input class="cell" id="a4-1"><input class="cell" id="a4-2"><input class="cell" id="a4-3">
+        <input class="cell" id="a4-4"><input class="cell" id="a4-5"><input class="cell" id="a4-6"><input class="cell" id="a4-7">
+        <input class="cell" id="a4-8"><input class="cell" id="a4-9"><input class="cell" id="a4-10"><input class="cell" id="a4-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a4', a4Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a4-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a4-x">x (P1) =</label><input id="a4-x"></div>
+      <div class="var-input-group"><label for="a4-y">y (P2) =</label><input id="a4-y"></div>
+      <div class="var-input-group"><label for="a4-z">z (P3) =</label><input id="a4-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a4', a4Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a4-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a4-solve-fb"></div>
+    <div class="solution" id="a4-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-a5">
+    <div class="q-number">29.</div>
+    <p class="q-text" id="a5-problem-text">
+      En un teatro se vendieron boletos de tres tipos: general, preferencial y VIP, a $8, $12 y $20 respectivamente. Se vendieron en total 150 boletos, generando un ingreso total de $1,860. Además, el número de boletos VIP vendidos fue igual a la mitad de los boletos preferenciales vendidos, menos 5. Sean x, y, z el número de boletos generales, preferenciales y VIP vendidos, respectivamente.
+    </p>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila.</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a5-0"><input class="cell" id="a5-1"><input class="cell" id="a5-2"><input class="cell" id="a5-3">
+        <input class="cell" id="a5-4"><input class="cell" id="a5-5"><input class="cell" id="a5-6"><input class="cell" id="a5-7">
+        <input class="cell" id="a5-8"><input class="cell" id="a5-9"><input class="cell" id="a5-10"><input class="cell" id="a5-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a5', a5Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a5-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a5-x" id="a5-labelx">x (general) =</label><input id="a5-x"></div>
+      <div class="var-input-group"><label for="a5-y" id="a5-labely">y (preferencial) =</label><input id="a5-y"></div>
+      <div class="var-input-group"><label for="a5-z" id="a5-labelz">z (VIP) =</label><input id="a5-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a5', a5Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a5-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a5-solve-fb"></div>
+    <div class="solution" id="a5-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-a6">
+    <div class="q-number">30.</div>
+    <p class="q-text" id="a6-problem-text">
+      Un cajero automático contiene 95 billetes de 10€, 20€ y 50€, con un total de 2,000€. Si el número de billetes de 10€ es el doble que el número de billetes de 20€, averigua cuántos billetes hay de cada tipo. Sean x, y, z el número de billetes de 10€, 20€ y 50€, respectivamente.
+    </p>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila.</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a6-0"><input class="cell" id="a6-1"><input class="cell" id="a6-2"><input class="cell" id="a6-3">
+        <input class="cell" id="a6-4"><input class="cell" id="a6-5"><input class="cell" id="a6-6"><input class="cell" id="a6-7">
+        <input class="cell" id="a6-8"><input class="cell" id="a6-9"><input class="cell" id="a6-10"><input class="cell" id="a6-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a6', a6Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a6-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a6-x" id="a6-labelx">x (billetes de 10€) =</label><input id="a6-x"></div>
+      <div class="var-input-group"><label for="a6-y" id="a6-labely">y (billetes de 20€) =</label><input id="a6-y"></div>
+      <div class="var-input-group"><label for="a6-z" id="a6-labelz">z (billetes de 50€) =</label><input id="a6-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a6', a6Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a6-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a6-solve-fb"></div>
+    <div class="solution" id="a6-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-a7">
+    <div class="q-number">31.</div>
+    <p class="q-text" id="a7-problem-text">
+      Se dispone de tres cajas A, B y C con monedas de 1€, con un total de 36€. El número de monedas de A excede en 2 a la suma de las monedas de las otras dos cajas. Si se traslada 1 moneda de la caja B a la caja A, ésta (A) tendrá el doble de monedas que B. Sean x, y, z el número de monedas en las cajas A, B y C, respectivamente.
+    </p>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila.</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a7-0"><input class="cell" id="a7-1"><input class="cell" id="a7-2"><input class="cell" id="a7-3">
+        <input class="cell" id="a7-4"><input class="cell" id="a7-5"><input class="cell" id="a7-6"><input class="cell" id="a7-7">
+        <input class="cell" id="a7-8"><input class="cell" id="a7-9"><input class="cell" id="a7-10"><input class="cell" id="a7-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a7', a7Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a7-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a7-x" id="a7-labelx">x (caja A) =</label><input id="a7-x"></div>
+      <div class="var-input-group"><label for="a7-y" id="a7-labely">y (caja B) =</label><input id="a7-y"></div>
+      <div class="var-input-group"><label for="a7-z" id="a7-labelz">z (caja C) =</label><input id="a7-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a7', a7Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a7-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a7-solve-fb"></div>
+    <div class="solution" id="a7-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-a8">
+    <div class="q-number">32.</div>
+    <p class="q-text" id="a8-problem-text">
+      Un fabricante produce 42 electrodomésticos y abastece a 3 tiendas, que demandan toda la producción. La primera tienda solicitó tantas unidades como la segunda y tercera juntas, mientras que la segunda pidió un 20% más que la suma de la mitad de lo pedido por la primera más la tercera parte de lo pedido por la tercera. Sean x, y, z las unidades solicitadas por la primera, segunda y tercera tienda, respectivamente.
+    </p>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila.</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a8-0"><input class="cell" id="a8-1"><input class="cell" id="a8-2"><input class="cell" id="a8-3">
+        <input class="cell" id="a8-4"><input class="cell" id="a8-5"><input class="cell" id="a8-6"><input class="cell" id="a8-7">
+        <input class="cell" id="a8-8"><input class="cell" id="a8-9"><input class="cell" id="a8-10"><input class="cell" id="a8-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a8', a8Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a8-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a8-x" id="a8-labelx">x (tienda 1) =</label><input id="a8-x"></div>
+      <div class="var-input-group"><label for="a8-y" id="a8-labely">y (tienda 2) =</label><input id="a8-y"></div>
+      <div class="var-input-group"><label for="a8-z" id="a8-labelz">z (tienda 3) =</label><input id="a8-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a8', a8Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a8-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a8-solve-fb"></div>
+    <div class="solution" id="a8-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-a9">
+    <div class="q-number">33.</div>
+    <p class="q-text" id="a9-problem-text">
+      Se juntan 30 personas entre hombres, mujeres y niños. Entre los hombres y las mujeres duplican al número de niños. También entre los hombres y el triple de las mujeres exceden en 20 al doble de niños. Sean x, y, z el número de hombres, mujeres y niños, respectivamente.
+    </p>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila.</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a9-0"><input class="cell" id="a9-1"><input class="cell" id="a9-2"><input class="cell" id="a9-3">
+        <input class="cell" id="a9-4"><input class="cell" id="a9-5"><input class="cell" id="a9-6"><input class="cell" id="a9-7">
+        <input class="cell" id="a9-8"><input class="cell" id="a9-9"><input class="cell" id="a9-10"><input class="cell" id="a9-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a9', a9Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a9-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a9-x" id="a9-labelx">x (hombres) =</label><input id="a9-x"></div>
+      <div class="var-input-group"><label for="a9-y" id="a9-labely">y (mujeres) =</label><input id="a9-y"></div>
+      <div class="var-input-group"><label for="a9-z" id="a9-labelz">z (niños) =</label><input id="a9-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a9', a9Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a9-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a9-solve-fb"></div>
+    <div class="solution" id="a9-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-a10">
+    <div class="q-number">34.</div>
+    <p class="q-text" id="a10-problem-text">
+      Las edades de tres hermanos son tales que el quíntuplo de la edad del primero, más el cuádruplo de la edad del segundo, más el triple de la edad del tercero, es igual a 60. El cuádruplo de la edad del primero, más el triple de la edad del segundo, más el quíntuplo de la del tercero, es igual a 50. Y el triple de la edad del primero, más el quíntuplo de la del segundo, más el cuádruplo de la del tercero, es igual a 46. Sean x, y, z las edades del primero, segundo y tercero, respectivamente.
+    </p>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila.</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a10-0"><input class="cell" id="a10-1"><input class="cell" id="a10-2"><input class="cell" id="a10-3">
+        <input class="cell" id="a10-4"><input class="cell" id="a10-5"><input class="cell" id="a10-6"><input class="cell" id="a10-7">
+        <input class="cell" id="a10-8"><input class="cell" id="a10-9"><input class="cell" id="a10-10"><input class="cell" id="a10-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a10', a10Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a10-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a10-x" id="a10-labelx">x (primero) =</label><input id="a10-x"></div>
+      <div class="var-input-group"><label for="a10-y" id="a10-labely">y (segundo) =</label><input id="a10-y"></div>
+      <div class="var-input-group"><label for="a10-z" id="a10-labelz">z (tercero) =</label><input id="a10-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a10', a10Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a10-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a10-solve-fb"></div>
+    <div class="solution" id="a10-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-a11">
+    <div class="q-number">35.</div>
+    <p class="q-text" id="a11-problem-text">
+      El dueño de un bar ha comprado refrescos, cerveza y vino por un importe de 500€ (sin impuestos). El valor del vino es 60€ menos que el de los refrescos y la cerveza juntos. Los refrescos pagan un IVA del 6%, la cerveza del 12% y el vino del 30%, lo que hace que la factura total con impuestos sea de 592.4€. Sean x, y, z las cantidades (sin impuestos) invertidas en refrescos, cerveza y vino, respectivamente.
+    </p>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila.</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a11-0"><input class="cell" id="a11-1"><input class="cell" id="a11-2"><input class="cell" id="a11-3">
+        <input class="cell" id="a11-4"><input class="cell" id="a11-5"><input class="cell" id="a11-6"><input class="cell" id="a11-7">
+        <input class="cell" id="a11-8"><input class="cell" id="a11-9"><input class="cell" id="a11-10"><input class="cell" id="a11-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a11', a11Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a11-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a11-x">x (refrescos) =</label><input id="a11-x"></div>
+      <div class="var-input-group"><label for="a11-y">y (cerveza) =</label><input id="a11-y"></div>
+      <div class="var-input-group"><label for="a11-z">z (vino) =</label><input id="a11-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a11', a11Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a11-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a11-solve-fb"></div>
+    <div class="solution" id="a11-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-a12">
+    <div class="q-number">36.</div>
+    <p class="q-text" id="a12-problem-text">
+      Dos amigos invierten 20,000€ cada uno. El primero coloca una cantidad A al 4% de interés, una cantidad B al 5% y el resto (C) al 6%. El otro invierte la misma cantidad A al 5%, la B al 6% y el resto (C) al 4%. El primero obtiene unos intereses de 1,050€ y el segundo de 950€. Sean x, y, z las cantidades A, B y C, respectivamente.
+    </p>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila.</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a12-0"><input class="cell" id="a12-1"><input class="cell" id="a12-2"><input class="cell" id="a12-3">
+        <input class="cell" id="a12-4"><input class="cell" id="a12-5"><input class="cell" id="a12-6"><input class="cell" id="a12-7">
+        <input class="cell" id="a12-8"><input class="cell" id="a12-9"><input class="cell" id="a12-10"><input class="cell" id="a12-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a12', a12Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a12-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a12-x">x (cantidad A) =</label><input id="a12-x"></div>
+      <div class="var-input-group"><label for="a12-y">y (cantidad B) =</label><input id="a12-y"></div>
+      <div class="var-input-group"><label for="a12-z">z (cantidad C) =</label><input id="a12-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a12', a12Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a12-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a12-solve-fb"></div>
+    <div class="solution" id="a12-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-a13">
+    <div class="q-number">37.</div>
+    <p class="q-text" id="a13-problem-text">
+      Un especulador adquiere 3 objetos de arte por un precio total de 2,000,000€. Vendiéndolos, espera obtener ganancias del 20%, del 50% y del 25% respectivamente, con lo que su beneficio total sería de 600,000€. Pero consigue más: con la venta obtiene ganancias del 80%, del 90% y del 85% respectivamente, lo que le da un beneficio total de 1,700,000€. Sean x, y, z los precios de compra de los tres objetos, respectivamente.
+    </p>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila.</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a13-0"><input class="cell" id="a13-1"><input class="cell" id="a13-2"><input class="cell" id="a13-3">
+        <input class="cell" id="a13-4"><input class="cell" id="a13-5"><input class="cell" id="a13-6"><input class="cell" id="a13-7">
+        <input class="cell" id="a13-8"><input class="cell" id="a13-9"><input class="cell" id="a13-10"><input class="cell" id="a13-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a13', a13Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a13-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a13-x">x (objeto 1) =</label><input id="a13-x"></div>
+      <div class="var-input-group"><label for="a13-y">y (objeto 2) =</label><input id="a13-y"></div>
+      <div class="var-input-group"><label for="a13-z">z (objeto 3) =</label><input id="a13-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a13', a13Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a13-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a13-solve-fb"></div>
+    <div class="solution" id="a13-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-a14">
+    <div class="q-number">38.</div>
+    <p class="q-text" id="a14-problem-text">
+      Una empresa dispone de 27,200€ para actividades de formación de sus 100 empleados, repartidos en tres cursos: A, B y C. La subvención por persona es de 400€ para el curso A, 160€ para el B y 200€ para el C. La cantidad que se dedica al curso A es el doble de la que se dedica al B. Sean x, y, z el número de empleados que siguen los cursos A, B y C, respectivamente.
+    </p>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila.</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a14-0"><input class="cell" id="a14-1"><input class="cell" id="a14-2"><input class="cell" id="a14-3">
+        <input class="cell" id="a14-4"><input class="cell" id="a14-5"><input class="cell" id="a14-6"><input class="cell" id="a14-7">
+        <input class="cell" id="a14-8"><input class="cell" id="a14-9"><input class="cell" id="a14-10"><input class="cell" id="a14-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a14', a14Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a14-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a14-x">x (curso A) =</label><input id="a14-x"></div>
+      <div class="var-input-group"><label for="a14-y">y (curso B) =</label><input id="a14-y"></div>
+      <div class="var-input-group"><label for="a14-z">z (curso C) =</label><input id="a14-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a14', a14Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a14-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a14-solve-fb"></div>
+    <div class="solution" id="a14-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-a15">
+    <div class="q-number">39.</div>
+    <p class="q-text" id="a15-problem-text">
+      Un joyero tiene tres clases de monedas A, B y C. Las de tipo A tienen 2g de oro, 4g de plata y 14g de cobre. Las de tipo B tienen 6g de oro, 4g de plata y 10g de cobre. Las de tipo C tienen 8g de oro, 6g de plata y 6g de cobre. ¿Cuántas monedas de cada tipo debe fundir para obtener 44g de oro, 44g de plata y 112g de cobre? Sean x, y, z el número de monedas A, B y C, respectivamente.
+    </p>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila.</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a15-0"><input class="cell" id="a15-1"><input class="cell" id="a15-2"><input class="cell" id="a15-3">
+        <input class="cell" id="a15-4"><input class="cell" id="a15-5"><input class="cell" id="a15-6"><input class="cell" id="a15-7">
+        <input class="cell" id="a15-8"><input class="cell" id="a15-9"><input class="cell" id="a15-10"><input class="cell" id="a15-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a15', a15Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a15-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a15-x">x (monedas A) =</label><input id="a15-x"></div>
+      <div class="var-input-group"><label for="a15-y">y (monedas B) =</label><input id="a15-y"></div>
+      <div class="var-input-group"><label for="a15-z">z (monedas C) =</label><input id="a15-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a15', a15Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a15-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a15-solve-fb"></div>
+    <div class="solution" id="a15-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-a16">
+    <div class="q-number">40.</div>
+    <p class="q-text" id="a16-problem-text">
+      Un almacén distribuye un producto de 3 marcas: A, B y C. La marca A se envasa en cajas de 250 gramos a 100€, la marca B en cajas de 500 gramos a 180€, y la marca C en cajas de 1 kilogramo a 330€. Un cliente compra 2.5 kilogramos de este producto por un importe de 890€, y el lote va envasado en 5 cajas en total. Sean x, y, z el número de cajas de A, B y C compradas, respectivamente.
+    </p>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila (usa kilogramos para el peso: 250g = 0.25 kg, 500g = 0.5 kg).</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a16-0"><input class="cell" id="a16-1"><input class="cell" id="a16-2"><input class="cell" id="a16-3">
+        <input class="cell" id="a16-4"><input class="cell" id="a16-5"><input class="cell" id="a16-6"><input class="cell" id="a16-7">
+        <input class="cell" id="a16-8"><input class="cell" id="a16-9"><input class="cell" id="a16-10"><input class="cell" id="a16-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a16', a16Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a16-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a16-x">x (cajas A) =</label><input id="a16-x"></div>
+      <div class="var-input-group"><label for="a16-y">y (cajas B) =</label><input id="a16-y"></div>
+      <div class="var-input-group"><label for="a16-z">z (cajas C) =</label><input id="a16-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a16', a16Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a16-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a16-solve-fb"></div>
+    <div class="solution" id="a16-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-a17">
+    <div class="q-number">41.</div>
+    <p class="q-text" id="a17-problem-text">
+      Una editorial dispone de tres textos de Matemáticas: A a 9€, B a 11€ y C a 13€ el ejemplar. En una campaña la editorial ingresó 8,400€ por la venta de estos libros. El libro A se vendió tres veces más que el C, y el B se vendió tanto como el A y el C juntos. Sean x, y, z el número de ejemplares vendidos de A, B y C, respectivamente.
+    </p>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila.</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a17-0"><input class="cell" id="a17-1"><input class="cell" id="a17-2"><input class="cell" id="a17-3">
+        <input class="cell" id="a17-4"><input class="cell" id="a17-5"><input class="cell" id="a17-6"><input class="cell" id="a17-7">
+        <input class="cell" id="a17-8"><input class="cell" id="a17-9"><input class="cell" id="a17-10"><input class="cell" id="a17-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a17', a17Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a17-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a17-x">x (libro A) =</label><input id="a17-x"></div>
+      <div class="var-input-group"><label for="a17-y">y (libro B) =</label><input id="a17-y"></div>
+      <div class="var-input-group"><label for="a17-z">z (libro C) =</label><input id="a17-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a17', a17Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a17-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a17-solve-fb"></div>
+    <div class="solution" id="a17-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-a18">
+    <div class="q-number">42.</div>
+    <p class="q-text" id="a18-problem-text">
+      Un distribuidor de material escolar ha clasificado 120 lápices en cajas de tres tamaños: 3 cajas pequeñas, 5 medianas y 2 grandes. Una vez clasificados sobraron 6 lápices. Las cajas medianas contienen el doble de lápices que las pequeñas, y las grandes el triple que las pequeñas. Sean x, y, z el número de lápices que contiene una caja pequeña, mediana y grande, respectivamente.
+    </p>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila (recuerda restar los 6 lápices sobrantes del total).</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a18-0"><input class="cell" id="a18-1"><input class="cell" id="a18-2"><input class="cell" id="a18-3">
+        <input class="cell" id="a18-4"><input class="cell" id="a18-5"><input class="cell" id="a18-6"><input class="cell" id="a18-7">
+        <input class="cell" id="a18-8"><input class="cell" id="a18-9"><input class="cell" id="a18-10"><input class="cell" id="a18-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a18', a18Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a18-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a18-x">x (caja pequeña) =</label><input id="a18-x"></div>
+      <div class="var-input-group"><label for="a18-y">y (caja mediana) =</label><input id="a18-y"></div>
+      <div class="var-input-group"><label for="a18-z">z (caja grande) =</label><input id="a18-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a18', a18Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a18-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a18-solve-fb"></div>
+    <div class="solution" id="a18-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-a19">
+    <div class="q-number">43.</div>
+    <p class="q-text" id="a19-problem-text">
+      Se dispone de un recipiente de 24 litros de capacidad y de tres medidas A, B y C. El volumen de A es el doble del de B, las tres medidas juntas llenan el depósito, y las dos primeras (A y B) lo llenan hasta la mitad. Sean x, y, z la capacidad de las medidas A, B y C, respectivamente.
+    </p>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila.</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a19-0"><input class="cell" id="a19-1"><input class="cell" id="a19-2"><input class="cell" id="a19-3">
+        <input class="cell" id="a19-4"><input class="cell" id="a19-5"><input class="cell" id="a19-6"><input class="cell" id="a19-7">
+        <input class="cell" id="a19-8"><input class="cell" id="a19-9"><input class="cell" id="a19-10"><input class="cell" id="a19-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a19', a19Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a19-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a19-x">x (medida A) =</label><input id="a19-x"></div>
+      <div class="var-input-group"><label for="a19-y">y (medida B) =</label><input id="a19-y"></div>
+      <div class="var-input-group"><label for="a19-z">z (medida C) =</label><input id="a19-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a19', a19Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a19-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a19-solve-fb"></div>
+    <div class="solution" id="a19-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="question" id="q-a20">
+    <div class="q-number">44.</div>
+    <p class="q-text" id="a20-problem-text">
+      En una granja se venden pollos, pavos y perdices a 1.2€/kg, 0.9€/kg y 2.4€/kg, respectivamente. En cierta semana los ingresos totales ascendieron a 780€. La cantidad de pollo vendida superó en 100 kg a la de pavo, y se vendió de perdiz la mitad que de pavo. Sean x, y, z los kilogramos vendidos de pollo, pavo y perdiz, respectivamente.
+    </p>
+    <div class="hint">Paso 1 — plantea el sistema como matriz aumentada [x | y | z | constante] en cada fila.</div>
+    <div class="row-inline">
+      <span class="matrix"><span class="bracket left"></span><span class="matrix-cells" style="grid-template-columns:repeat(4,46px);">
+        <input class="cell" id="a20-0"><input class="cell" id="a20-1"><input class="cell" id="a20-2"><input class="cell" id="a20-3">
+        <input class="cell" id="a20-4"><input class="cell" id="a20-5"><input class="cell" id="a20-6"><input class="cell" id="a20-7">
+        <input class="cell" id="a20-8"><input class="cell" id="a20-9"><input class="cell" id="a20-10"><input class="cell" id="a20-11">
+      </span><span class="bracket right"></span></span>
+    </div>
+    <button class="btn" onclick="checkMatrix('a20', a20Expected)">Verificar planteamiento</button>
+    <div class="feedback" id="a20-fb"></div>
+    <p class="q-text" style="margin-top:18px;"><b>Paso 2</b> — resuelve el sistema por Gauss:</p>
+    <div class="var-inputs">
+      <div class="var-input-group"><label for="a20-x">x (pollo, kg) =</label><input id="a20-x"></div>
+      <div class="var-input-group"><label for="a20-y">y (pavo, kg) =</label><input id="a20-y"></div>
+      <div class="var-input-group"><label for="a20-z">z (perdiz, kg) =</label><input id="a20-z"></div>
+    </div>
+    <button class="btn" onclick="checkSystem('a20', a20Solution)">Verificar solución</button>
+    <button class="btn secondary" onclick="toggleSolution('a20-sol')">Ver resolución paso a paso</button>
+    <div class="feedback" id="a20-solve-fb"></div>
+    <div class="solution" id="a20-sol"><p>Cargando solución...</p></div>
+  </div>
+
+  <div class="final-cta">
+    <button class="btn" style="padding:12px 28px; font-size:1rem;" onclick="finalizeExam()">Finalizar examen y ver resultado</button>
+  </div>
+
+  <div id="summarySection">
+    <div class="eyebrow">Resultado final</div>
+    <div class="grade-circle"><span id="finalPct">0%</span></div>
+    <div style="font-family:'JetBrains Mono', monospace; font-size:1.1rem;" id="finalScoreText">0 / 66</div>
+    <div class="grade-comment" id="finalComment"></div>
+    <div class="answered-note" id="answeredCount"></div>
+    <div style="margin-top:24px;">
+      <button class="btn" onclick="generateNewExam()">🔄 Generar nuevo examen</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const results = {};
+  const TOTAL_QUESTIONS = 66;
+
+  // Variables globales con las respuestas correctas vigentes (se recalculan en cada generación)
+  let m1Expected = [], m2Expected = [], m3Expected = [], m4Expected = [], m5Expected = [];
+  let m6Expected = [], m7Expected = [], m8Expected = [], m9Expected = [], m10Expected = [];
+  let m11Expected = [], m12Expected = [], m13Expected = [];
+  let a1Expected = [], a2Expected = [], a3Expected = [], a4Expected = [], a5Expected = [];
+  let a6Expected = [], a7Expected = [], a8Expected = [], a9Expected = [], a10Expected = [];
+  let a11Expected = [], a12Expected = [], a13Expected = [], a14Expected = [], a15Expected = [];
+  let a16Expected = [], a17Expected = [], a18Expected = [], a19Expected = [], a20Expected = [];
+  let a1Solution = {}, a2Solution = {}, a3Solution = {}, a4Solution = {}, a5Solution = {};
+  let a6Solution = {}, a7Solution = {}, a8Solution = {}, a9Solution = {}, a10Solution = {};
+  let a11Solution = {}, a12Solution = {}, a13Solution = {}, a14Solution = {}, a15Solution = {};
+  let a16Solution = {}, a17Solution = {}, a18Solution = {}, a19Solution = {}, a20Solution = {};
+
+  /* ============================================================
+     UTILIDADES DE PUNTAJE Y VALIDACIÓN (sin cambios de comportamiento)
+     ============================================================ */
+
+  function updateScoreBadge(){
+    const score = Object.values(results).filter(Boolean).length;
+    document.getElementById('scoreBadge').textContent = `Puntaje: ${score}/${TOTAL_QUESTIONS}`;
+  }
+
+  function setResult(id, isCorrect){
+    results[id] = isCorrect;
+    updateScoreBadge();
+  }
+
+  function checkConcept(qid, correctLetter, explanation){
+    const selected = document.querySelector(`input[name="${qid}"]:checked`);
+    const fb = document.getElementById(qid + '-fb');
+    if(!selected){
+      fb.textContent = 'Selecciona una opción antes de verificar.';
+      fb.className = 'feedback incorrect';
+      return;
+    }
+    const isCorrect = selected.value === correctLetter;
+    fb.innerHTML = (isCorrect ? '✓ Correcto — ' : '✗ Incorrecto — ') + explanation;
+    fb.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+    setResult(qid, isCorrect);
+  }
+
+  function checkMatrix(qid, expectedArr){
+    const fb = document.getElementById(qid + '-fb');
+    let anyEmpty = false;
+    let allCorrect = true;
+    expectedArr.forEach((val, i) => {
+      const inp = document.getElementById(qid + '-' + i);
+      if(!inp.value.trim()){ anyEmpty = true; }
+      const num = parseFloat(inp.value);
+      if(isNaN(num) || Math.abs(num - val) > 0.01){ allCorrect = false; }
+    });
+    if(anyEmpty){
+      fb.textContent = 'Completa todas las celdas antes de verificar.';
+      fb.className = 'feedback incorrect';
+      return;
+    }
+    fb.textContent = allCorrect ? '✓ Correcto' : '✗ Incorrecto. Revisa tus cálculos o consulta la solución.';
+    fb.className = 'feedback ' + (allCorrect ? 'correct' : 'incorrect');
+    setResult(qid, allCorrect);
+  }
+
+  function checkSystem(qid, expected){
+    const fb = document.getElementById(qid + '-solve-fb');
+    const xEl = document.getElementById(qid + '-x');
+    const yEl = document.getElementById(qid + '-y');
+    const zEl = document.getElementById(qid + '-z');
+    if(!xEl.value.trim() || !yEl.value.trim() || !zEl.value.trim()){
+      fb.textContent = 'Completa los tres valores antes de verificar.';
+      fb.className = 'feedback incorrect';
+      return;
+    }
+    const x = parseFloat(xEl.value), y = parseFloat(yEl.value), z = parseFloat(zEl.value);
+    const isCorrect = !isNaN(x) && !isNaN(y) && !isNaN(z) &&
+      Math.abs(x - expected.x) < 0.01 && Math.abs(y - expected.y) < 0.01 && Math.abs(z - expected.z) < 0.01;
+    fb.textContent = isCorrect ? '✓ Correcto' : '✗ Incorrecto. Revisa la resolución paso a paso.';
+    fb.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+    setResult(qid + '-solve', isCorrect);
+  }
+
+  function toggleSolution(id){
+    const el = document.getElementById(id);
+    el.classList.toggle('open');
+  }
+
+  function finalizeExam(){
+    // Verifica automáticamente cualquier pregunta que el estudiante haya
+    // respondido pero para la que no haya presionado "Verificar" todavía,
+    // para que el resultado final refleje TODO lo contestado, no solo lo
+    // que se verificó manualmente pregunta por pregunta.
+    document.querySelectorAll('.question .btn:not(.secondary)').forEach(btn => {
+      try { btn.click(); } catch(e) { /* celda vacía u opción no seleccionada: se ignora */ }
+    });
+
+    const answeredCount = Object.keys(results).length;
+    const finalScore = Object.values(results).filter(Boolean).length;
+    const pct = Math.round((finalScore / TOTAL_QUESTIONS) * 100);
+    let comentario;
+    if(pct >= 90) comentario = '¡Excelente trabajo!';
+    else if(pct >= 70) comentario = '¡Bien hecho!';
+    else if(pct >= 50) comentario = 'Aprobado, sigue practicando';
+    else comentario = 'Repasa los temas marcados';
+    document.getElementById('finalScoreText').textContent = `${finalScore} / ${TOTAL_QUESTIONS}`;
+    document.getElementById('finalPct').textContent = pct + '%';
+    document.getElementById('finalComment').textContent = comentario;
+    document.getElementById('answeredCount').textContent = `${answeredCount} de ${TOTAL_QUESTIONS} preguntas/pasos respondidos`;
+    try {
+      document.getElementById('summarySection').scrollIntoView({behavior:'smooth'});
+    } catch(e) { /* algunos navegadores antiguos no soportan el objeto de opciones */ }
+  }
+
+  /* ============================================================
+     HERRAMIENTAS MATEMÁTICAS GENÉRICAS
+     ============================================================ */
+
+  function randInt(min, max){
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function randChoice(arr){
+    return arr[randInt(0, arr.length - 1)];
+  }
+
+  // Igual que randChoice, pero garantiza que nunca se repita el mismo índice
+  // dos veces seguidas para el mismo "poolKey" (evita que el botón "Nuevo
+  // examen" parezca no hacer nada cuando el azar elige la misma variante).
+  const lastVariantIndex = {};
+  function randChoiceNoRepeat(arr, poolKey){
+    if(arr.length <= 1) return arr[0];
+    let idx;
+    do {
+      idx = randInt(0, arr.length - 1);
+    } while(idx === lastVariantIndex[poolKey]);
+    lastVariantIndex[poolKey] = idx;
+    return arr[idx];
+  }
+
+  // Multiplica A (n x m) por B (m x p), formato plano row-major. Devuelve resultado n x p, plano.
+  function multiplyMatrices(A, B, n, m, p){
+    const result = [];
+    for(let i = 0; i < n; i++){
+      for(let j = 0; j < p; j++){
+        let sum = 0;
+        for(let k = 0; k < m; k++){
+          sum += A[i*m + k] * B[k*p + j];
+        }
+        result.push(sum);
+      }
+    }
+    return result;
+  }
+
+  function det2(M){ return M[0]*M[3] - M[1]*M[2]; }
+
+  function inverse2(M){
+    const d = det2(M);
+    return [ M[3]/d, -M[1]/d, -M[2]/d, M[0]/d ];
+  }
+
+  function det3(M){
+    const a=M[0],b=M[1],c=M[2],d=M[3],e=M[4],f=M[5],g=M[6],h=M[7],i=M[8];
+    return a*(e*i-f*h) - b*(d*i-f*g) + c*(d*h-e*g);
+  }
+
+  function inverse3(M){
+    const a=M[0],b=M[1],c=M[2],d=M[3],e=M[4],f=M[5],g=M[6],h=M[7],i=M[8];
+    const dt = det3(M);
+    const cof = [
+       (e*i-f*h), -(d*i-f*g),  (d*h-e*g),
+      -(b*i-c*h),  (a*i-c*g), -(a*h-b*g),
+       (b*f-c*e), -(a*f-c*d),  (a*e-b*d)
+    ];
+    const adj = [ cof[0],cof[3],cof[6], cof[1],cof[4],cof[7], cof[2],cof[5],cof[8] ];
+    return { cof, adj, inv: adj.map(v => v/dt), dt };
+  }
+
+  // Genera una matriz n x n de enteros con determinante EXACTAMENTE 1,
+  // partiendo de la identidad y aplicando operaciones elementales (suma de
+  // un múltiplo de una fila/columna a otra), que no alteran el determinante.
+  function generateUnimodular(n, ops, maxCoef){
+    const M = [];
+    for(let i=0;i<n;i++){ M.push(new Array(n).fill(0)); M[i][i]=1; }
+    for(let s=0;s<ops;s++){
+      let i = randInt(0,n-1), j = randInt(0,n-1);
+      while(j===i) j = randInt(0,n-1);
+      let k = randInt(-maxCoef,maxCoef);
+      if(k===0) k = 1;
+      if(Math.random() < 0.5){
+        for(let col=0; col<n; col++) M[i][col] += k*M[j][col];
+      } else {
+        for(let row=0; row<n; row++) M[row][i] += k*M[row][j];
+      }
+    }
+    const flat = [];
+    for(let r=0;r<n;r++) for(let c=0;c<n;c++) flat.push(M[r][c]);
+    return flat;
+  }
+
+  function setCells(ids, values){
+    ids.forEach((id, i) => {
+      const el = document.getElementById(id);
+      if(el) el.textContent = values[i];
+    });
+  }
+
+  function setSolutionHTML(id, html){
+    const el = document.getElementById(id);
+    if(el) el.innerHTML = html;
+  }
+
+  function fmt(n){
+    return Number.isInteger(n) ? n.toString() : n.toFixed(2).replace(/\.?0+$/,'');
+  }
+
+  /* ============================================================
+     BANCOS DE VARIANTES (para ejercicios donde no es práctico
+     generar números "limpios" al vuelo: parámetro k y problemas
+     de aplicación con enunciado propio)
+     ============================================================ */
+
+  const m4Variants = [
+    { cells: [2,0,'k',1,3,1,0,1,2], k: -10,
+      html: 'Expandiendo por la primera fila: det(A) = 2(3·2−1·1) − 0(...) + k(1·1−3·0) = 2(5) + k = 10 + k. Para que det(A)=0: 10 + k = 0 → k = −10.' },
+    { cells: [3,0,'k',1,2,1,0,1,1], k: -3,
+      html: 'Expandiendo por la primera fila: det(A) = 3(2·1−1·1) − 0(...) + k(1·1−2·0) = 3(1) + k = 3 + k. Para que det(A)=0: 3 + k = 0 → k = −3.' },
+    { cells: [2,1,'k',1,1,2,0,1,3], k: 1,
+      html: 'Expandiendo por la primera fila: det(A) = 2(1·3−2·1) − 1(1·3−2·0) + k(1·1−1·0) = 2(1) − 1(3) + k(1) = −1 + k. Para que det(A)=0: −1 + k = 0 → k = 1.' }
+  ];
+
+  const p1Variants = [ {A:6,B:10}, {A:4,B:7}, {A:9,B:15} ];
+  const p2Variants = [ {A:1,B:10}, {A:1,B:13}, {A:1,B:7} ];
+
+  const a1Variants = [
+    { text: 'Las edades de tres hermanos suman 45 años. La edad del mayor es el doble de la edad del menor. La edad del mediano excede en 5 años a la edad del menor. Sean x, y, z las edades del mayor, del mediano y del menor, respectivamente.',
+      matrix: [1,1,1,45, 1,0,-2,0, 0,1,-1,5], sol: {x:20,y:15,z:10},
+      labels: ['x (mayor) =','y (mediano) =','z (menor) ='],
+      html: '<p><b>Planteamiento esperado:</b> x+y+z=45; x−2z=0; y−z=5.</p>' +
+            '<p><b>Paso 1:</b> de la ecuación 2, x = 2z. De la ecuación 3, y = z+5.</p>' +
+            '<p><b>Paso 2:</b> sustituyendo en la ecuación 1: 2z + (z+5) + z = 45 → 4z + 5 = 45 → 4z = 40 → z = 10.</p>' +
+            '<p><b>Paso 3:</b> y = 10+5 = 15; x = 2(10) = 20.</p>' +
+            '<p><b>Solución:</b> mayor = 20, mediano = 15, menor = 10 años. Comprobación: 20+15+10=45. ✓</p>' },
+    { text: 'Las edades de tres primos suman 51 años. La edad del mayor es el triple de la edad del menor. La edad del mediano excede en 6 años a la edad del menor. Sean x, y, z las edades del mayor, del mediano y del menor, respectivamente.',
+      matrix: [1,1,1,51, 1,0,-3,0, 0,1,-1,6], sol: {x:27,y:15,z:9},
+      labels: ['x (mayor) =','y (mediano) =','z (menor) ='],
+      html: '<p><b>Planteamiento esperado:</b> x+y+z=51; x−3z=0; y−z=6.</p>' +
+            '<p><b>Paso 1:</b> de la ecuación 2, x = 3z. De la ecuación 3, y = z+6.</p>' +
+            '<p><b>Paso 2:</b> sustituyendo en la ecuación 1: 3z + (z+6) + z = 51 → 5z + 6 = 51 → 5z = 45 → z = 9.</p>' +
+            '<p><b>Paso 3:</b> y = 9+6 = 15; x = 3(9) = 27.</p>' +
+            '<p><b>Solución:</b> mayor = 27, mediano = 15, menor = 9 años. Comprobación: 27+15+9=51. ✓</p>' },
+    { text: 'Las edades de tres primas suman 60 años. La edad de la mayor es 4 años más que el doble de la edad de la menor. La edad de la mediana es igual a la edad de la menor más 8 años. Sean x, y, z las edades de la mayor, de la mediana y de la menor, respectivamente.',
+      matrix: [1,1,1,60, 1,0,-2,4, 0,1,-1,8], sol: {x:28,y:20,z:12},
+      labels: ['x (mayor) =','y (mediana) =','z (menor) ='],
+      html: '<p><b>Planteamiento esperado:</b> x+y+z=60; x−2z=4; y−z=8.</p>' +
+            '<p><b>Paso 1:</b> de la ecuación 2, x = 2z+4. De la ecuación 3, y = z+8.</p>' +
+            '<p><b>Paso 2:</b> sustituyendo en la ecuación 1: (2z+4) + (z+8) + z = 60 → 4z + 12 = 60 → z = 12.</p>' +
+            '<p><b>Paso 3:</b> y = 12+8 = 20; x = 2(12)+4 = 28.</p>' +
+            '<p><b>Solución:</b> mayor = 28, mediana = 20, menor = 12 años. Comprobación: 28+20+12=60. ✓</p>' }
+  ];
+
+  const a2Variants = [
+    { text: 'Un químico necesita preparar 100 litros de una mezcla con 34% de ácido combinando tres soluciones con 20%, 30% y 50% de concentración de ácido, respectivamente. Además, debe usar el doble de litros de la solución al 30% que de la solución al 50%. Sean x, y, z los litros de las soluciones al 20%, 30% y 50%, respectivamente.',
+      matrix: [1,1,1,100, 0.2,0.3,0.5,34, 0,1,-2,0], sol: {x:16,y:56,z:28},
+      labels: ['x (20%) =','y (30%) =','z (50%) ='],
+      html: '<p><b>Planteamiento esperado:</b> x+y+z=100; 0.2x+0.3y+0.5z=34; y−2z=0.</p>' +
+            '<p><b>Paso 1:</b> de la ecuación 3, y = 2z. Sustituyendo en la ecuación 1: x + 2z + z = 100 → x = 100 − 3z.</p>' +
+            '<p><b>Paso 2:</b> sustituyendo en la ecuación 2: 0.2(100−3z) + 0.3(2z) + 0.5z = 34 → 20 − 0.6z + 0.6z + 0.5z = 34 → z = 28.</p>' +
+            '<p><b>Paso 3:</b> y = 2(28) = 56; x = 100 − 3(28) = 16.</p>' +
+            '<p><b>Solución:</b> 16 litros al 20%, 56 litros al 30%, 28 litros al 50%. ✓</p>' },
+    { text: 'Un laboratorio combina tres soluciones para obtener 150 litros de mezcla con exactamente 41 litros de alcohol puro. La solución A tiene 10% de alcohol, la B 25% y la C 45%. Se requiere que los litros de B sean el doble que los litros de C. Sean x, y, z los litros de las soluciones A (10%), B (25%) y C (45%), respectivamente.',
+      matrix: [1,1,1,150, 0.10,0.25,0.45,41, 0,1,-2,0], sol: {x:30,y:80,z:40},
+      labels: ['x (A, 10%) =','y (B, 25%) =','z (C, 45%) ='],
+      html: '<p><b>Planteamiento esperado:</b> x+y+z=150; 0.10x+0.25y+0.45z=41; y−2z=0.</p>' +
+            '<p><b>Paso 1:</b> de la ecuación 3, y = 2z. Sustituyendo en la ecuación 1: x + 2z + z = 150 → x = 150 − 3z.</p>' +
+            '<p><b>Paso 2:</b> sustituyendo en la ecuación 2: 0.10(150−3z) + 0.25(2z) + 0.45z = 41 → 15 − 0.3z + 0.5z + 0.45z = 41 → 15 + 0.65z = 41 → z = 40.</p>' +
+            '<p><b>Paso 3:</b> y = 2(40) = 80; x = 150 − 3(40) = 30.</p>' +
+            '<p><b>Solución:</b> 30 litros de A, 80 litros de B, 40 litros de C. ✓</p>' },
+    { text: 'Se preparan 120 litros de mezcla con 27 litros de ácido puro combinando tres soluciones al 15%, 20% y 50% de concentración. Se requiere que los litros de la solución al 15% sean el triple que los litros de la solución al 50%. Sean x, y, z los litros de las soluciones al 15%, 20% y 50%, respectivamente.',
+      matrix: [1,1,1,120, 0.15,0.20,0.50,27, 1,0,-3,0], sol: {x:60,y:40,z:20},
+      labels: ['x (15%) =','y (20%) =','z (50%) ='],
+      html: '<p><b>Planteamiento esperado:</b> x+y+z=120; 0.15x+0.20y+0.50z=27; x−3z=0.</p>' +
+            '<p><b>Paso 1:</b> de la ecuación 3, x = 3z. Sustituyendo en la ecuación 1: 3z + y + z = 120 → y = 120 − 4z.</p>' +
+            '<p><b>Paso 2:</b> sustituyendo en la ecuación 2: 0.15(3z) + 0.20(120−4z) + 0.50z = 27 → 0.45z + 24 − 0.8z + 0.5z = 27 → 24 + 0.15z = 27 → z = 20.</p>' +
+            '<p><b>Paso 3:</b> x = 3(20) = 60; y = 120 − 4(20) = 40.</p>' +
+            '<p><b>Solución:</b> 60 litros al 15%, 40 litros al 20%, 20 litros al 50%. ✓</p>' }
+  ];
+
+  const a3Variants = [
+    { text: 'Una persona invirtió un total de $20,000 en tres fondos con tasas de interés anual del 4%, 6% y 8%. Al cabo de un año la ganancia total fue de $1,300. La cantidad invertida al 8% fue igual a la suma de las cantidades invertidas al 4% y al 6%. Sean x, y, z los montos invertidos al 4%, 6% y 8%, respectivamente.',
+      matrix: [1,1,1,20000, 0.04,0.06,0.08,1300, 1,1,-1,0], sol: {x:5000,y:5000,z:10000},
+      labels: ['x (4%) =','y (6%) =','z (8%) ='],
+      html: '<p><b>Planteamiento esperado:</b> x+y+z=20000; 0.04x+0.06y+0.08z=1300; x+y−z=0.</p>' +
+            '<p><b>Paso 1:</b> de la ecuación 3, x+y=z. Sustituyendo en la ecuación 1: z+z=20000 → z=10000.</p>' +
+            '<p><b>Paso 2:</b> x+y=10000 → x=10000−y. Sustituyendo en la ecuación 2: 0.04(10000−y)+0.06y+0.08(10000)=1300 → 1200+0.02y=1300 → y=5000.</p>' +
+            '<p><b>Paso 3:</b> x = 10000 − 5000 = 5000.</p>' +
+            '<p><b>Solución:</b> $5,000 al 4%, $5,000 al 6%, $10,000 al 8%. ✓</p>' },
+    { text: 'Una persona invirtió $15,000 en tres fondos con tasas del 3%, 5% y 7%. La ganancia total anual fue de $810. La cantidad invertida al 7% fue el doble de la invertida al 3%. Sean x, y, z los montos invertidos al 3%, 5% y 7%, respectivamente.',
+      matrix: [1,1,1,15000, 0.03,0.05,0.07,810, -2,0,1,0], sol: {x:3000,y:6000,z:6000},
+      labels: ['x (3%) =','y (5%) =','z (7%) ='],
+      html: '<p><b>Planteamiento esperado:</b> x+y+z=15000; 0.03x+0.05y+0.07z=810; −2x+z=0.</p>' +
+            '<p><b>Paso 1:</b> de la ecuación 3, z=2x. Sustituyendo en la ecuación 1: x+y+2x=15000 → y=15000−3x.</p>' +
+            '<p><b>Paso 2:</b> sustituyendo en la ecuación 2: 0.03x+0.05(15000−3x)+0.07(2x)=810 → 750+0.02x=810 → x=3000.</p>' +
+            '<p><b>Paso 3:</b> z=2(3000)=6000; y=15000−3(3000)=6000.</p>' +
+            '<p><b>Solución:</b> $3,000 al 3%, $6,000 al 5%, $6,000 al 7%. ✓</p>' },
+    { text: 'Una persona invirtió $25,000 en tres fondos con tasas del 2%, 5% y 9%. La ganancia total anual fue de $1,610. La cantidad invertida al 9% fue el triple de la invertida al 2%. Sean x, y, z los montos invertidos al 2%, 5% y 9%, respectivamente.',
+      matrix: [1,1,1,25000, 0.02,0.05,0.09,1610, -3,0,1,0], sol: {x:4000,y:9000,z:12000},
+      labels: ['x (2%) =','y (5%) =','z (9%) ='],
+      html: '<p><b>Planteamiento esperado:</b> x+y+z=25000; 0.02x+0.05y+0.09z=1610; −3x+z=0.</p>' +
+            '<p><b>Paso 1:</b> de la ecuación 3, z=3x. Sustituyendo en la ecuación 1: x+y+3x=25000 → y=25000−4x.</p>' +
+            '<p><b>Paso 2:</b> sustituyendo en la ecuación 2: 0.02x+0.05(25000−4x)+0.09(3x)=1610 → 1250+0.09x=1610 → x=4000.</p>' +
+            '<p><b>Paso 3:</b> z=3(4000)=12000; y=25000−4(4000)=9000.</p>' +
+            '<p><b>Solución:</b> $4,000 al 2%, $9,000 al 5%, $12,000 al 9%. ✓</p>' }
+  ];
+
+  const a4Variants = [
+    { blockHTML: '<p class="q-text">Una fábrica produce tres tipos de piezas (P1, P2, P3) usando tres máquinas (A, B, C). Cada pieza requiere las siguientes horas en cada máquina:</p>' +
+        '<div class="system-block"><div>Máquina A: 2h (P1) + 1h (P2) + 3h (P3) por unidad</div><div>Máquina B: 1h (P1) + 3h (P2) + 2h (P3) por unidad</div><div>Máquina C: 3h (P1) + 2h (P2) + 1h (P3) por unidad</div></div>' +
+        '<p class="q-text">La fábrica dispone exactamente de 110 horas en la máquina A, 110 horas en la máquina B y 140 horas en la máquina C, y quiere usarlas por completo. Sean x, y, z el número de piezas P1, P2 y P3 a producir, respectivamente.</p>',
+      matrix: [2,1,3,110, 1,3,2,110, 3,2,1,140], sol: {x:30,y:20,z:10},
+      html: '<p><b>Planteamiento esperado:</b> 2x+y+3z=110; x+3y+2z=110; 3x+2y+z=140.</p>' +
+            '<p><b>Paso 1:</b> R2 − (1/2)R1 → 5y+z=110 (multiplicando por 2 para eliminar fracciones).</p>' +
+            '<p><b>Paso 2:</b> R3 − (3/2)R1 → y−7z=−50.</p>' +
+            '<p><b>Paso 3:</b> de 5y+z=110 → z=110−5y. Sustituyendo: y−7(110−5y)=−50 → 36y=720 → y=20.</p>' +
+            '<p><b>Paso 4:</b> z=110−5(20)=10; x=(110−20−30)/2=30.</p>' +
+            '<p><b>Solución:</b> P1=30, P2=20, P3=10 piezas. ✓</p>' },
+    { blockHTML: '<p class="q-text">Una fábrica produce tres tipos de piezas (P1, P2, P3) usando tres máquinas (A, B, C). Cada pieza requiere las siguientes horas en cada máquina:</p>' +
+        '<div class="system-block"><div>Máquina A: 3h (P1) + 1h (P2) + 2h (P3) por unidad</div><div>Máquina B: 1h (P1) + 2h (P2) + 1h (P3) por unidad</div><div>Máquina C: 2h (P1) + 1h (P2) + 3h (P3) por unidad</div></div>' +
+        '<p class="q-text">La fábrica dispone exactamente de 125 horas en la máquina A, 75 horas en la máquina B y 130 horas en la máquina C, y quiere usarlas por completo. Sean x, y, z el número de piezas P1, P2 y P3 a producir, respectivamente.</p>',
+      matrix: [3,1,2,125, 1,2,1,75, 2,1,3,130], sol: {x:20,y:15,z:25},
+      html: '<p><b>Planteamiento esperado:</b> 3x+y+2z=125; x+2y+z=75; 2x+y+3z=130.</p>' +
+            '<p><b>Paso 1:</b> resolviendo el sistema (determinante de la matriz de coeficientes = 8 ≠ 0, así que hay solución única).</p>' +
+            '<p><b>Paso 2:</b> despejando por eliminación se obtiene x=20, y=15, z=25.</p>' +
+            '<p><b>Comprobación:</b> 3(20)+15+2(25)=125; 20+2(15)+25=75; 2(20)+15+3(25)=130. ✓</p>' },
+    { blockHTML: '<p class="q-text">Una fábrica produce tres tipos de piezas (P1, P2, P3) usando tres máquinas (A, B, C). Cada pieza requiere las siguientes horas en cada máquina:</p>' +
+        '<div class="system-block"><div>Máquina A: 1h (P1) + 2h (P2) + 1h (P3) por unidad</div><div>Máquina B: 2h (P1) + 1h (P2) + 1h (P3) por unidad</div><div>Máquina C: 1h (P1) + 1h (P2) + 2h (P3) por unidad</div></div>' +
+        '<p class="q-text">La fábrica dispone exactamente de 60 horas en la máquina A, 55 horas en la máquina B y 65 horas en la máquina C, y quiere usarlas por completo. Sean x, y, z el número de piezas P1, P2 y P3 a producir, respectivamente.</p>',
+      matrix: [1,2,1,60, 2,1,1,55, 1,1,2,65], sol: {x:10,y:15,z:20},
+      html: '<p><b>Planteamiento esperado:</b> x+2y+z=60; 2x+y+z=55; x+y+2z=65.</p>' +
+            '<p><b>Paso 1:</b> resolviendo el sistema (determinante de la matriz de coeficientes = −4 ≠ 0, así que hay solución única).</p>' +
+            '<p><b>Paso 2:</b> despejando por eliminación se obtiene x=10, y=15, z=20.</p>' +
+            '<p><b>Comprobación:</b> 10+2(15)+20=60; 2(10)+15+20=55; 10+15+2(20)=65. ✓</p>' }
+  ];
+
+  const a5Variants = [
+    { text: 'En un teatro se vendieron boletos de tres tipos: general, preferencial y VIP, a $8, $12 y $20 respectivamente. Se vendieron en total 150 boletos, generando un ingreso total de $1,860. Además, el número de boletos VIP vendidos fue igual a la mitad de los boletos preferenciales vendidos, menos 5. Sean x, y, z el número de boletos generales, preferenciales y VIP vendidos, respectivamente.',
+      matrix: [1,1,1,150, 8,12,20,1860, 0,1,-2,10], sol: {x:47,y:72,z:31},
+      labels: ['x (general) =','y (preferencial) =','z (VIP) ='],
+      html: '<p><b>Planteamiento esperado:</b> x+y+z=150; 8x+12y+20z=1860; y−2z=10.</p>' +
+            '<p><b>Paso 1:</b> de la ecuación 3: y=2z+10. Sustituyendo en la ecuación 1: x=140−3z.</p>' +
+            '<p><b>Paso 2:</b> sustituyendo en la ecuación 2: 8(140−3z)+12(2z+10)+20z=1860 → 1240+20z=1860 → z=31.</p>' +
+            '<p><b>Paso 3:</b> y=2(31)+10=72; x=140−3(31)=47.</p>' +
+            '<p><b>Solución:</b> 47 generales, 72 preferenciales, 31 VIP. ✓</p>' },
+    { text: 'En un teatro se vendieron boletos de tres tipos: general, preferencial y VIP, a $6, $10 y $18 respectivamente. Se vendieron en total 200 boletos, generando un ingreso total de $1,800. Además, el número de boletos preferenciales vendidos, menos 30, fue el triple del número de boletos VIP vendidos. Sean x, y, z el número de boletos generales, preferenciales y VIP vendidos, respectivamente.',
+      matrix: [1,1,1,200, 6,10,18,1800, 0,1,-3,30], sol: {x:90,y:90,z:20},
+      labels: ['x (general) =','y (preferencial) =','z (VIP) ='],
+      html: '<p><b>Planteamiento esperado:</b> x+y+z=200; 6x+10y+18z=1800; y−3z=30.</p>' +
+            '<p><b>Paso 1:</b> de la ecuación 3: y=3z+30. Sustituyendo en la ecuación 1: x=170−4z.</p>' +
+            '<p><b>Paso 2:</b> sustituyendo en la ecuación 2: 6(170−4z)+10(3z+30)+18z=1800 → 1320+24z=1800 → z=20.</p>' +
+            '<p><b>Paso 3:</b> y=3(20)+30=90; x=170−4(20)=90.</p>' +
+            '<p><b>Solución:</b> 90 generales, 90 preferenciales, 20 VIP. ✓</p>' },
+    { text: 'En un teatro se vendieron boletos de tres tipos: general, preferencial y VIP, a $5, $9 y $15 respectivamente. Se vendieron en total 180 boletos, generando un ingreso total de $1,480. Además, el número de boletos generales vendidos excede en 50 al número de boletos VIP vendidos. Sean x, y, z el número de boletos generales, preferenciales y VIP vendidos, respectivamente.',
+      matrix: [1,1,1,180, 5,9,15,1480, 1,0,-1,50], sol: {x:80,y:70,z:30},
+      labels: ['x (general) =','y (preferencial) =','z (VIP) ='],
+      html: '<p><b>Planteamiento esperado:</b> x+y+z=180; 5x+9y+15z=1480; x−z=50.</p>' +
+            '<p><b>Paso 1:</b> de la ecuación 3: x=z+50. Sustituyendo en la ecuación 1: y=130−2z.</p>' +
+            '<p><b>Paso 2:</b> sustituyendo en la ecuación 2: 5(z+50)+9(130−2z)+15z=1480 → 1420+2z=1480 → z=30.</p>' +
+            '<p><b>Paso 3:</b> x=30+50=80; y=130−2(30)=70.</p>' +
+            '<p><b>Solución:</b> 80 generales, 70 preferenciales, 30 VIP. ✓</p>' }
+  ];
+
+  const a6Variants = [ { generate: function(){
+    const y = randInt(10,40), x = 2*y, z = randInt(5,30);
+    const T1 = x+y+z, T2 = 10*x+20*y+50*z;
+    return {
+      text: `Un cajero automático contiene ${T1} billetes de 10€, 20€ y 50€, con un total de ${T2}€. Si el número de billetes de 10€ es el doble que el número de billetes de 20€, averigua cuántos billetes hay de cada tipo. Sean x, y, z el número de billetes de 10€, 20€ y 50€, respectivamente.`,
+      matrix: [1,1,1,T1, 10,20,50,T2, 1,-2,0,0], sol: {x,y,z},
+      labels: ['x (billetes de 10€) =','y (billetes de 20€) =','z (billetes de 50€) ='],
+      html: `<p><b>Planteamiento esperado:</b> x+y+z=${T1}; 10x+20y+50z=${T2}; x−2y=0.</p>` +
+            `<p><b>Paso 1:</b> de la ecuación 3, x=2y. Sustituyendo en la ecuación 1: 2y+y+z=${T1} → z=${T1}−3y.</p>` +
+            `<p><b>Paso 2:</b> sustituyendo en la ecuación 2 se obtiene y=(50×${T1}−${T2})/110=${y}.</p>` +
+            `<p><b>Paso 3:</b> x=2(${y})=${x}; z=${T1}−3(${y})=${z}.</p>` +
+            `<p><b>Solución:</b> ${x} billetes de 10€, ${y} de 20€, ${z} de 50€. Comprobación: ${x}+${y}+${z}=${T1} y 10(${x})+20(${y})+50(${z})=${T2}. ✓</p>`
+    };
+  } } ];
+
+  const a7Variants = [ { generate: function(){
+    let N, E, y, x, z;
+    do {
+      N = randInt(1,3); E = randInt(2,10); y = randInt(15,40);
+      x = 2*y - 3*N;
+      z = x - y - E;
+    } while(x<=0 || z<=0);
+    const T1 = x+y+z;
+    return {
+      text: `Se dispone de tres cajas A, B y C con monedas de 1€, con un total de ${T1}€. El número de monedas de A excede en ${E} a la suma de las monedas de las otras dos cajas. Si se trasladan ${N} moneda(s) de la caja B a la caja A, ésta (A) tendrá el doble de monedas que B. Sean x, y, z el número de monedas en las cajas A, B y C, respectivamente.`,
+      matrix: [1,1,1,T1, 1,-1,-1,E, 1,-2,0,-3*N], sol: {x,y,z},
+      labels: ['x (caja A) =','y (caja B) =','z (caja C) ='],
+      html: `<p><b>Planteamiento esperado:</b> x+y+z=${T1}; x−y−z=${E}; x−2y=${-3*N}.</p>` +
+            `<p><b>Paso 1:</b> sumando las dos primeras ecuaciones: 2x=${T1+E} → x=${x}.</p>` +
+            `<p><b>Paso 2:</b> de la ecuación 3: ${x}−2y=${-3*N} → y=${y}.</p>` +
+            `<p><b>Paso 3:</b> de la ecuación 2: ${x}−y−z=${E} → z=${z}.</p>` +
+            `<p><b>Solución:</b> caja A = ${x} monedas, caja B = ${y}, caja C = ${z}. Comprobación: ${x}+${y}+${z}=${T1}. ✓</p>`
+    };
+  } } ];
+
+  const a8Variants = [ { generate: function(){
+    const k = randInt(1,6);
+    const x = 21*k, y = 15*k, z = 6*k, T = 42*k;
+    return {
+      text: `Un fabricante produce ${T} electrodomésticos y abastece a 3 tiendas, que demandan toda la producción. La primera tienda solicitó tantas unidades como la segunda y tercera juntas, mientras que la segunda pidió un 20% más que la suma de la mitad de lo pedido por la primera más la tercera parte de lo pedido por la tercera. Sean x, y, z las unidades solicitadas por la primera, segunda y tercera tienda, respectivamente.`,
+      matrix: [1,1,1,T, 1,-1,-1,0, -0.6,1,-0.4,0], sol: {x,y,z},
+      labels: ['x (tienda 1) =','y (tienda 2) =','z (tienda 3) ='],
+      html: `<p><b>Planteamiento esperado:</b> x+y+z=${T}; x−y−z=0; −0.6x+y−0.4z=0.</p>` +
+            `<p><b>Paso 1:</b> de la ecuación 2, x=y+z. Sustituyendo en la ecuación 1: 2(y+z)=${T} → y+z=${T/2}.</p>` +
+            `<p><b>Paso 2:</b> resolviendo junto con la ecuación 3 se obtiene x=${x}, y=${y}, z=${z}.</p>` +
+            `<p><b>Comprobación:</b> ${x}+${y}+${z}=${T}. ✓</p>`
+    };
+  } } ];
+
+  const a9Variants = [ { generate: function(){
+    const E = 2*randInt(3,15);
+    const z = randInt(12,40);
+    const y = E/2;
+    const x = 2*z - y;
+    const T1 = 3*z;
+    return {
+      text: `Se juntan ${T1} personas entre hombres, mujeres y niños. Entre los hombres y las mujeres duplican al número de niños. También entre los hombres y el triple de las mujeres exceden en ${E} al doble de niños. Sean x, y, z el número de hombres, mujeres y niños, respectivamente.`,
+      matrix: [1,1,1,T1, 1,1,-2,0, 1,3,-2,E], sol: {x,y,z},
+      labels: ['x (hombres) =','y (mujeres) =','z (niños) ='],
+      html: `<p><b>Planteamiento esperado:</b> x+y+z=${T1}; x+y−2z=0; x+3y−2z=${E}.</p>` +
+            `<p><b>Paso 1:</b> restando la ecuación 2 de la ecuación 3: 2y=${E} → y=${y}.</p>` +
+            `<p><b>Paso 2:</b> de la ecuación 2, x=2z−y; y como x+y+z=3z=${T1}, z=${z}.</p>` +
+            `<p><b>Paso 3:</b> x=2(${z})−${y}=${x}.</p>` +
+            `<p><b>Solución:</b> ${x} hombres, ${y} mujeres, ${z} niños. Comprobación: ${x}+${y}+${z}=${T1}. ✓</p>`
+    };
+  } } ];
+
+  const a10Variants = [ { generate: function(){
+    const x = randInt(1,20), y = randInt(1,20), z = randInt(1,20);
+    const T1 = 5*x+4*y+3*z, T2 = 4*x+3*y+5*z, T3 = 3*x+5*y+4*z;
+    return {
+      text: `Las edades de tres hermanos son tales que el quíntuplo de la edad del primero, más el cuádruplo de la edad del segundo, más el triple de la edad del tercero, es igual a ${T1}. El cuádruplo de la edad del primero, más el triple de la edad del segundo, más el quíntuplo de la del tercero, es igual a ${T2}. Y el triple de la edad del primero, más el quíntuplo de la del segundo, más el cuádruplo de la del tercero, es igual a ${T3}. Sean x, y, z las edades del primero, segundo y tercero, respectivamente.`,
+      matrix: [5,4,3,T1, 4,3,5,T2, 3,5,4,T3], sol: {x,y,z},
+      labels: ['x (primero) =','y (segundo) =','z (tercero) ='],
+      html: `<p><b>Planteamiento esperado:</b> 5x+4y+3z=${T1}; 4x+3y+5z=${T2}; 3x+5y+4z=${T3}.</p>` +
+            `<p><b>Paso 1:</b> este sistema no tiene ceros de entrada, así que aplica eliminación gaussiana estándar: usa la primera ecuación como pivote para eliminar x de las otras dos.</p>` +
+            `<p><b>Paso 2:</b> tras la eliminación y sustitución regresiva se obtiene x=${x}, y=${y}, z=${z}.</p>` +
+            `<p><b>Comprobación:</b> 5(${x})+4(${y})+3(${z})=${T1}; 4(${x})+3(${y})+5(${z})=${T2}; 3(${x})+5(${y})+4(${z})=${T3}. ✓</p>`
+    };
+  } } ];
+
+  const a11Variants = [ { generate: function(){
+    const x = randInt(80,200), y = randInt(80,200), D = randInt(20,100);
+    const z = x + y - D;
+    const T1 = x + y + z;
+    const T2 = Math.round((1.06*x + 1.12*y + 1.30*z) * 100) / 100;
+    return {
+      text: `El dueño de un bar ha comprado refrescos, cerveza y vino por un importe de ${T1}€ (sin impuestos). El valor del vino es ${D}€ menos que el de los refrescos y la cerveza juntos. Los refrescos pagan un IVA del 6%, la cerveza del 12% y el vino del 30%, lo que hace que la factura total con impuestos sea de ${T2}€. Sean x, y, z las cantidades (sin impuestos) invertidas en refrescos, cerveza y vino, respectivamente.`,
+      matrix: [1,1,1,T1, 1,1,-1,D, 1.06,1.12,1.30,T2], sol: {x,y,z},
+      labels: ['x (refrescos) =','y (cerveza) =','z (vino) ='],
+      html: `<p><b>Planteamiento esperado:</b> x+y+z=${T1}; x+y−z=${D}; 1.06x+1.12y+1.30z=${T2}.</p>` +
+            `<p><b>Paso 1:</b> sumando las dos primeras ecuaciones: 2(x+y)=${T1+D} → x+y=${x+y}. Restándolas: 2z=${T1-D} → z=${z}.</p>` +
+            `<p><b>Paso 2:</b> sustituyendo z en la ecuación 3 y usando y=${x+y}−x, se despeja x=${x}.</p>` +
+            `<p><b>Paso 3:</b> y=${x+y}−${x}=${y}.</p>` +
+            `<p><b>Solución:</b> refrescos=${x}€, cerveza=${y}€, vino=${z}€. ✓</p>`
+    };
+  } } ];
+
+  const a12Variants = [ { generate: function(){
+    const x = 1000*randInt(1,15), y = 1000*randInt(1,15), z = 1000*randInt(1,15);
+    const T = x + y + z;
+    const I1 = Math.round((0.04*x + 0.05*y + 0.06*z) * 100) / 100;
+    const I2 = Math.round((0.05*x + 0.06*y + 0.04*z) * 100) / 100;
+    return {
+      text: `Dos amigos invierten ${T}€ entre ambos, siguiendo el mismo reparto en tres cantidades A, B y C. El primero coloca la cantidad A al 4% de interés, la B al 5% y la C al 6%. El otro invierte la misma cantidad A al 5%, la B al 6% y la C al 4%. El primero obtiene unos intereses de ${I1}€ y el segundo de ${I2}€. Sean x, y, z las cantidades A, B y C, respectivamente.`,
+      matrix: [1,1,1,T, 0.04,0.05,0.06,I1, 0.05,0.06,0.04,I2], sol: {x,y,z},
+      labels: ['x (cantidad A) =','y (cantidad B) =','z (cantidad C) ='],
+      html: `<p><b>Planteamiento esperado:</b> x+y+z=${T}; 0.04x+0.05y+0.06z=${I1}; 0.05x+0.06y+0.04z=${I2}.</p>` +
+            `<p><b>Paso 1:</b> este sistema se resuelve por eliminación gaussiana estándar, combinando las tres ecuaciones para despejar cada variable.</p>` +
+            `<p><b>Paso 2:</b> tras la eliminación se obtiene x=${x}, y=${y}, z=${z}.</p>` +
+            `<p><b>Comprobación:</b> ${x}+${y}+${z}=${T}; 0.04(${x})+0.05(${y})+0.06(${z})=${I1}. ✓</p>`
+    };
+  } } ];
+
+  const a13Variants = [ { generate: function(){
+    const x = 100000*randInt(2,15), y = 100000*randInt(2,15), z = 100000*randInt(2,15);
+    const T = x + y + z;
+    const P1 = Math.round((0.20*x + 0.50*y + 0.25*z) * 100) / 100;
+    const P2 = Math.round((0.80*x + 0.90*y + 0.85*z) * 100) / 100;
+    return {
+      text: `Un especulador adquiere 3 objetos de arte por un precio total de ${T}€. Vendiéndolos, espera obtener ganancias del 20%, del 50% y del 25% respectivamente, con lo que su beneficio total sería de ${P1}€. Pero consigue más: con la venta obtiene ganancias del 80%, del 90% y del 85% respectivamente, lo que le da un beneficio total de ${P2}€. Sean x, y, z los precios de compra de los tres objetos, respectivamente.`,
+      matrix: [1,1,1,T, 0.20,0.50,0.25,P1, 0.80,0.90,0.85,P2], sol: {x,y,z},
+      labels: ['x (objeto 1) =','y (objeto 2) =','z (objeto 3) ='],
+      html: `<p><b>Planteamiento esperado:</b> x+y+z=${T}; 0.20x+0.50y+0.25z=${P1}; 0.80x+0.90y+0.85z=${P2}.</p>` +
+            `<p><b>Paso 1:</b> este sistema tiene coeficientes decimales en las tres filas; se resuelve por eliminación gaussiana estándar.</p>` +
+            `<p><b>Paso 2:</b> tras la eliminación se obtiene x=${x}, y=${y}, z=${z}.</p>` +
+            `<p><b>Comprobación:</b> suma=${T}; 0.20(${x})+0.50(${y})+0.25(${z})=${P1}. ✓</p>`
+    };
+  } } ];
+
+  const a14Variants = [ { generate: function(){
+    const y = randInt(10,40), x = 2*y, z = randInt(10,60);
+    const Total = x + y + z;
+    const Budget = 400*x + 160*y + 200*z;
+    return {
+      text: `Una empresa dispone de ${Budget}€ para actividades de formación de sus ${Total} empleados, repartidos en tres cursos: A, B y C. La subvención por persona es de 400€ para el curso A, 160€ para el B y 200€ para el C. La cantidad que se dedica al curso A es el doble de la que se dedica al B. Sean x, y, z el número de empleados que siguen los cursos A, B y C, respectivamente.`,
+      matrix: [1,1,1,Total, 400,160,200,Budget, 1,-2,0,0], sol: {x,y,z},
+      labels: ['x (curso A) =','y (curso B) =','z (curso C) ='],
+      html: `<p><b>Planteamiento esperado:</b> x+y+z=${Total}; 400x+160y+200z=${Budget}; x−2y=0 (ya que 400x=2·160y).</p>` +
+            `<p><b>Paso 1:</b> de la ecuación 3, x=2y. Sustituyendo en la ecuación 1: 2y+y+z=${Total} → z=${Total}−3y.</p>` +
+            `<p><b>Paso 2:</b> sustituyendo en la ecuación 2 se obtiene y=${y}.</p>` +
+            `<p><b>Paso 3:</b> x=2(${y})=${x}; z=${Total}−3(${y})=${z}.</p>` +
+            `<p><b>Solución:</b> ${x} empleados en A, ${y} en B, ${z} en C. ✓</p>`
+    };
+  } } ];
+
+  const a15Variants = [ { generate: function(){
+    const x = randInt(1,10), y = randInt(1,10), z = randInt(1,10);
+    const G = 2*x+6*y+8*z, S = 4*x+4*y+6*z, C = 14*x+10*y+6*z;
+    return {
+      text: `Un joyero tiene tres clases de monedas A, B y C. Las de tipo A tienen 2g de oro, 4g de plata y 14g de cobre. Las de tipo B tienen 6g de oro, 4g de plata y 10g de cobre. Las de tipo C tienen 8g de oro, 6g de plata y 6g de cobre. ¿Cuántas monedas de cada tipo debe fundir para obtener ${G}g de oro, ${S}g de plata y ${C}g de cobre? Sean x, y, z el número de monedas A, B y C, respectivamente.`,
+      matrix: [2,6,8,G, 4,4,6,S, 14,10,6,C], sol: {x,y,z},
+      labels: ['x (monedas A) =','y (monedas B) =','z (monedas C) ='],
+      html: `<p><b>Planteamiento esperado:</b> 2x+6y+8z=${G} (oro); 4x+4y+6z=${S} (plata); 14x+10y+6z=${C} (cobre).</p>` +
+            `<p><b>Paso 1:</b> este sistema no tiene ceros de entrada; se resuelve por eliminación gaussiana estándar.</p>` +
+            `<p><b>Paso 2:</b> tras la eliminación y sustitución regresiva se obtiene x=${x}, y=${y}, z=${z}.</p>` +
+            `<p><b>Comprobación:</b> 2(${x})+6(${y})+8(${z})=${G}; 4(${x})+4(${y})+6(${z})=${S}; 14(${x})+10(${y})+6(${z})=${C}. ✓</p>`
+    };
+  } } ];
+
+  const a16Variants = [ { generate: function(){
+    const x = randInt(1,8), y = randInt(1,8), z = randInt(1,8);
+    const W = Math.round((0.25*x + 0.5*y + z) * 100) / 100;
+    const P = 100*x + 180*y + 330*z;
+    const N = x + y + z;
+    return {
+      text: `Un almacén distribuye un producto de 3 marcas: A, B y C. La marca A se envasa en cajas de 250 gramos a 100€, la marca B en cajas de 500 gramos a 180€, y la marca C en cajas de 1 kilogramo a 330€. Un cliente compra ${W} kilogramos de este producto por un importe de ${P}€, y el lote va envasado en ${N} cajas en total. Sean x, y, z el número de cajas de A, B y C compradas, respectivamente.`,
+      matrix: [0.25,0.5,1,W, 100,180,330,P, 1,1,1,N], sol: {x,y,z},
+      labels: ['x (cajas A) =','y (cajas B) =','z (cajas C) ='],
+      html: `<p><b>Planteamiento esperado:</b> 0.25x+0.5y+z=${W} (peso en kg); 100x+180y+330z=${P} (precio); x+y+z=${N} (número de cajas).</p>` +
+            `<p><b>Paso 1:</b> de la ecuación 3, z=${N}−x−y. Sustituyendo en las otras ecuaciones se reduce a un sistema 2×2 en x, y.</p>` +
+            `<p><b>Paso 2:</b> resolviendo se obtiene x=${x}, y=${y}, z=${z}.</p>` +
+            `<p><b>Solución:</b> ${x} cajas de A, ${y} de B, ${z} de C. ✓</p>`
+    };
+  } } ];
+
+  const a17Variants = [ { generate: function(){
+    const z = randInt(20,150), x = 3*z, y = 4*z;
+    const Ingreso = 84*z;
+    return {
+      text: `Una editorial dispone de tres textos de Matemáticas: A a 9€, B a 11€ y C a 13€ el ejemplar. En una campaña la editorial ingresó ${Ingreso}€ por la venta de estos libros. El libro A se vendió tres veces más que el C, y el B se vendió tanto como el A y el C juntos. Sean x, y, z el número de ejemplares vendidos de A, B y C, respectivamente.`,
+      matrix: [9,11,13,Ingreso, 1,0,-3,0, -1,1,-1,0], sol: {x,y,z},
+      labels: ['x (libro A) =','y (libro B) =','z (libro C) ='],
+      html: `<p><b>Planteamiento esperado:</b> 9x+11y+13z=${Ingreso}; x−3z=0 (x=3z); −x+y−z=0 (y=x+z).</p>` +
+            `<p><b>Paso 1:</b> de la ecuación 2, x=3z. De la ecuación 3, y=x+z=4z.</p>` +
+            `<p><b>Paso 2:</b> sustituyendo en la ecuación 1: 9(3z)+11(4z)+13z=84z=${Ingreso} → z=${z}.</p>` +
+            `<p><b>Paso 3:</b> x=3(${z})=${x}; y=4(${z})=${y}.</p>` +
+            `<p><b>Solución:</b> ${x} ejemplares de A, ${y} de B, ${z} de C. ✓</p>`
+    };
+  } } ];
+
+  const a18Variants = [ { generate: function(){
+    const x = randInt(4,20), S = randInt(0,15);
+    const Total = 19*x + S;
+    const y = 2*x, z = 3*x;
+    return {
+      text: `Un distribuidor de material escolar ha clasificado ${Total} lápices en cajas de tres tamaños: 3 cajas pequeñas, 5 medianas y 2 grandes. Una vez clasificados sobraron ${S} lápices. Las cajas medianas contienen el doble de lápices que las pequeñas, y las grandes el triple que las pequeñas. Sean x, y, z el número de lápices que contiene una caja pequeña, mediana y grande, respectivamente.`,
+      matrix: [3,5,2,19*x, -2,1,0,0, -3,0,1,0], sol: {x,y,z},
+      labels: ['x (caja pequeña) =','y (caja mediana) =','z (caja grande) ='],
+      html: `<p><b>Planteamiento esperado:</b> 3x+5y+2z=${Total}−${S}=${19*x} (lápices clasificados); y−2x=0 (y=2x); z−3x=0 (z=3x).</p>` +
+            `<p><b>Paso 1:</b> de las ecuaciones 2 y 3, y=2x y z=3x. Sustituyendo en la ecuación 1: 3x+10x+6x=19x=${19*x} → x=${x}.</p>` +
+            `<p><b>Paso 2:</b> y=2(${x})=${y}; z=3(${x})=${z}.</p>` +
+            `<p><b>Solución:</b> caja pequeña=${x}, mediana=${y}, grande=${z} lápices. ✓</p>`
+    };
+  } } ];
+
+  const a19Variants = [ { generate: function(){
+    const y = randInt(3,15), x = 2*y, z = 3*y, Cap = 6*y;
+    return {
+      text: `Se dispone de un recipiente de ${Cap} litros de capacidad y de tres medidas A, B y C. El volumen de A es el doble del de B, las tres medidas juntas llenan el depósito, y las dos primeras (A y B) lo llenan hasta la mitad. Sean x, y, z la capacidad de las medidas A, B y C, respectivamente.`,
+      matrix: [1,1,1,Cap, 1,1,0,Cap/2, 1,-2,0,0], sol: {x,y,z},
+      labels: ['x (medida A) =','y (medida B) =','z (medida C) ='],
+      html: `<p><b>Planteamiento esperado:</b> x+y+z=${Cap}; x+y=${Cap/2}; x−2y=0 (x=2y).</p>` +
+            `<p><b>Paso 1:</b> de la ecuación 2, x+y=${Cap/2}, y de la ecuación 1: z=${Cap}−${Cap/2}=${z}.</p>` +
+            `<p><b>Paso 2:</b> de la ecuación 3, x=2y. Sustituyendo en x+y=${Cap/2}: 3y=${Cap/2} → y=${y}.</p>` +
+            `<p><b>Paso 3:</b> x=2(${y})=${x}.</p>` +
+            `<p><b>Solución:</b> medida A=${x} litros, B=${y} litros, C=${z} litros. ✓</p>`
+    };
+  } } ];
+
+  const a20Variants = [ { generate: function(){
+    const y = 2*randInt(10,75), z = y/2, Diff = randInt(20,150), x = y + Diff;
+    const Ingreso = Math.round((1.2*x + 0.9*y + 2.4*z) * 100) / 100;
+    return {
+      text: `En una granja se venden pollos, pavos y perdices a 1.2€/kg, 0.9€/kg y 2.4€/kg, respectivamente. En cierta semana los ingresos totales ascendieron a ${Ingreso}€. La cantidad de pollo vendida superó en ${Diff} kg a la de pavo, y se vendió de perdiz la mitad que de pavo. Sean x, y, z los kilogramos vendidos de pollo, pavo y perdiz, respectivamente.`,
+      matrix: [1.2,0.9,2.4,Ingreso, 1,-1,0,Diff, 0,-1,2,0], sol: {x,y,z},
+      labels: ['x (pollo, kg) =','y (pavo, kg) =','z (perdiz, kg) ='],
+      html: `<p><b>Planteamiento esperado:</b> 1.2x+0.9y+2.4z=${Ingreso}; x−y=${Diff}; −y+2z=0 (z=y/2).</p>` +
+            `<p><b>Paso 1:</b> de la ecuación 2, x=y+${Diff}. De la ecuación 3, z=y/2.</p>` +
+            `<p><b>Paso 2:</b> sustituyendo en la ecuación 1 se obtiene y=${y}.</p>` +
+            `<p><b>Paso 3:</b> x=${y}+${Diff}=${x}; z=${y}/2=${z}.</p>` +
+            `<p><b>Solución:</b> ${x} kg de pollo, ${y} kg de pavo, ${z} kg de perdiz. ✓</p>`
+    };
+  } } ];
+
+  /* ============================================================
+     GENERACIÓN DE UN NUEVO EXAMEN (nuevos números / nuevos problemas)
+     ============================================================ */
+
+  function generateNewExam(){
+    resetExamState();
+
+    /* --- m1: 2A - 3B, con A y B de 2x2 generadas al azar --- */
+    const a1m = [randInt(-5,5), randInt(-5,5), randInt(-5,5), randInt(-5,5)];
+    const b1m = [randInt(-5,5), randInt(-5,5), randInt(-5,5), randInt(-5,5)];
+    setCells(['m1-A0','m1-A1','m1-A2','m1-A3'], a1m);
+    setCells(['m1-B0','m1-B1','m1-B2','m1-B3'], b1m);
+    m1Expected = a1m.map((v,i) => 2*v - 3*b1m[i]);
+    setSolutionHTML('m1-sol',
+      `<p>2A = [[${2*a1m[0]}, ${2*a1m[1]}], [${2*a1m[2]}, ${2*a1m[3]}]]; 3B = [[${3*b1m[0]}, ${3*b1m[1]}], [${3*b1m[2]}, ${3*b1m[3]}]]. ` +
+      `2A − 3B = [[${m1Expected[0]}, ${m1Expected[1]}], [${m1Expected[2]}, ${m1Expected[3]}]].</p>`);
+
+    /* --- m2: producto A·B de 3x3 generadas al azar --- */
+    const a2m = Array.from({length:9}, () => randInt(-5,5));
+    const b2m = Array.from({length:9}, () => randInt(-5,5));
+    setCells(['m2-A0','m2-A1','m2-A2','m2-A3','m2-A4','m2-A5','m2-A6','m2-A7','m2-A8'], a2m);
+    setCells(['m2-B0','m2-B1','m2-B2','m2-B3','m2-B4','m2-B5','m2-B6','m2-B7','m2-B8'], b2m);
+    m2Expected = multiplyMatrices(a2m, b2m, 3, 3, 3);
+    setSolutionHTML('m2-sol',
+      `<p>Cada entrada c_ij es el producto punto de la fila i de A con la columna j de B. Por ejemplo, ` +
+      `c11 = ${a2m[0]}·${b2m[0]} + ${a2m[1]}·${b2m[3]} + ${a2m[2]}·${b2m[6]} = ${m2Expected[0]}. ` +
+      `Resultado completo: [[${m2Expected[0]}, ${m2Expected[1]}, ${m2Expected[2]}], [${m2Expected[3]}, ${m2Expected[4]}, ${m2Expected[5]}], [${m2Expected[6]}, ${m2Expected[7]}, ${m2Expected[8]}]].</p>`);
+
+    /* --- m3: transpuesta de una matriz 2x3 aleatoria --- */
+    const a3m = Array.from({length:6}, () => randInt(-5,5));
+    setCells(['m3-g0','m3-g1','m3-g2','m3-g3','m3-g4','m3-g5'], a3m);
+    m3Expected = [a3m[0],a3m[3],a3m[1],a3m[4],a3m[2],a3m[5]];
+    setSolutionHTML('m3-sol',
+      `<p>A es 2×3, así que A^T es 3×2. La fila 1 de A (${a3m[0]},${a3m[1]},${a3m[2]}) pasa a ser la columna 1 de A^T, ` +
+      `y la fila 2 (${a3m[3]},${a3m[4]},${a3m[5]}) pasa a ser la columna 2.</p>`);
+
+    /* --- m4: constante k para matriz singular (banco de variantes) --- */
+    const m4v = randChoiceNoRepeat(m4Variants, 'm4');
+    setCells(['m4-c0','m4-c1','m4-c2','m4-c3','m4-c4','m4-c5','m4-c6','m4-c7','m4-c8'], m4v.cells);
+    m4Expected = [m4v.k];
+    setSolutionHTML('m4-sol', `<p>${m4v.html}</p>`);
+
+    /* --- m5: determinante de una matriz 3x3 totalmente aleatoria --- */
+    const m5m = Array.from({length:9}, () => randInt(-5,5));
+    setCells(['m5-g0','m5-g1','m5-g2','m5-g3','m5-g4','m5-g5','m5-g6','m5-g7','m5-g8'], m5m);
+    const m5det = det3(m5m);
+    m5Expected = [m5det];
+    setSolutionHTML('m5-sol',
+      `<p>Expandiendo por la primera fila: ${m5m[0]}(${m5m[4]}·${m5m[8]}−${m5m[5]}·${m5m[7]}) − ${m5m[1]}(${m5m[3]}·${m5m[8]}−${m5m[5]}·${m5m[6]}) + ${m5m[2]}(${m5m[3]}·${m5m[7]}−${m5m[4]}·${m5m[6]}) = ${m5det}.</p>`);
+
+    /* --- m6: inversa de una matriz 3x3 unimodular (det = 1 garantizado) --- */
+    const m6m = generateUnimodular(3, 4, 2);
+    setCells(['m6-g0','m6-g1','m6-g2','m6-g3','m6-g4','m6-g5','m6-g6','m6-g7','m6-g8'], m6m);
+    const m6r = inverse3(m6m);
+    m6Expected = m6r.inv;
+    setSolutionHTML('m6-sol',
+      `<p>det(A) = ${m6r.dt}, así que A^-1 es igual a la matriz adjunta (transpuesta de cofactores).</p>` +
+      `<p>Matriz de cofactores: [[${m6r.cof[0]}, ${m6r.cof[1]}, ${m6r.cof[2]}], [${m6r.cof[3]}, ${m6r.cof[4]}, ${m6r.cof[5]}], [${m6r.cof[6]}, ${m6r.cof[7]}, ${m6r.cof[8]}]].</p>` +
+      `<p>Adjunta (transpuesta) = A^-1 = [[${m6Expected[0]}, ${m6Expected[1]}, ${m6Expected[2]}], [${m6Expected[3]}, ${m6Expected[4]}, ${m6Expected[5]}], [${m6Expected[6]}, ${m6Expected[7]}, ${m6Expected[8]}]].</p>`);
+
+    /* --- m7: 2X - A = B, X entero garantizado (se elige X primero) --- */
+    const xTarget7 = Array.from({length:4}, () => randInt(-5,5));
+    const a7m = Array.from({length:4}, () => randInt(-5,5));
+    const b7m = xTarget7.map((x,i) => 2*x - a7m[i]);
+    setCells(['m7-A0','m7-A1','m7-A2','m7-A3'], a7m);
+    setCells(['m7-B0','m7-B1','m7-B2','m7-B3'], b7m);
+    m7Expected = xTarget7;
+    setSolutionHTML('m7-sol',
+      `<p>Despejando: 2X = A + B → X = (A+B)/2. A+B = [[${a7m[0]+b7m[0]}, ${a7m[1]+b7m[1]}], [${a7m[2]+b7m[2]}, ${a7m[3]+b7m[3]}]]. ` +
+      `Dividiendo entre 2: X = [[${m7Expected[0]}, ${m7Expected[1]}], [${m7Expected[2]}, ${m7Expected[3]}]].</p>`);
+
+    /* --- m8: AX = B usando inversa (A unimodular 2x2, garantiza X entero) --- */
+    const a8m = generateUnimodular(2, 3, 2);
+    const xTarget8 = Array.from({length:4}, () => randInt(-5,5));
+    const b8m = multiplyMatrices(a8m, xTarget8, 2, 2, 2);
+    setCells(['m8-A0','m8-A1','m8-A2','m8-A3'], a8m);
+    setCells(['m8-B0','m8-B1','m8-B2','m8-B3'], b8m);
+    m8Expected = xTarget8;
+    const a8inv = inverse2(a8m);
+    setSolutionHTML('m8-sol',
+      `<p>det(A) = ${det2(a8m)}, así que A^-1 = [[${a8inv[0]},${a8inv[1]}],[${a8inv[2]},${a8inv[3]}]]. ` +
+      `X = A^-1·B = [[${m8Expected[0]}, ${m8Expected[1]}], [${m8Expected[2]}, ${m8Expected[3]}]].</p>`);
+
+    /* --- m9: X^T + A = B (X 3x2, se elige X primero para garantizar enteros) --- */
+    const xTarget9 = Array.from({length:6}, () => randInt(-5,5)); // X 3x2, row-major
+    const a9m = Array.from({length:6}, () => randInt(-5,5)); // A 2x3, row-major
+    // X^T (2x3, row-major) a partir de X (3x2): X^T[i][j] = X[j][i]
+    const xT9 = [ xTarget9[0], xTarget9[2], xTarget9[4], xTarget9[1], xTarget9[3], xTarget9[5] ];
+    const b9m = a9m.map((v,i) => v + xT9[i]);
+    setCells(['m9-A0','m9-A1','m9-A2','m9-A3','m9-A4','m9-A5'], a9m);
+    setCells(['m9-B0','m9-B1','m9-B2','m9-B3','m9-B4','m9-B5'], b9m);
+    m9Expected = xTarget9;
+    setSolutionHTML('m9-sol',
+      `<p>Despejando: X^T = B − A = [[${b9m[0]-a9m[0]}, ${b9m[1]-a9m[1]}, ${b9m[2]-a9m[2]}], [${b9m[3]-a9m[3]}, ${b9m[4]-a9m[4]}, ${b9m[5]-a9m[5]}]]. ` +
+      `Transponiendo obtenemos X = [[${m9Expected[0]},${m9Expected[1]}],[${m9Expected[2]},${m9Expected[3]}],[${m9Expected[4]},${m9Expected[5]}]].</p>`);
+
+    /* --- m10: constante k para simetría (fórmula k = c1 - c2, totalmente dinámico) --- */
+    const c1_10 = randInt(-5,5);
+    const c2_10 = randInt(-5,5);
+    const kAns10 = c1_10 - c2_10;
+    const diag1 = randInt(1,6), diag2 = randInt(1,6), diag3 = randInt(1,6);
+    const off1 = randInt(1,7), off2 = randInt(1,7); // (1,3)&(3,1) y (2,3)&(3,2), respectivamente
+    const expr12 = 'k' + (c1_10 >= 0 ? '+'+c1_10 : c1_10);
+    const expr21 = '2k' + (c2_10 >= 0 ? '+'+c2_10 : c2_10);
+    setCells(['m10-c0'], [diag1]);
+    setCells(['m10-c1'], [expr12]);
+    setCells(['m10-c2'], [off1]);
+    setCells(['m10-c3'], [expr21]);
+    setCells(['m10-c4'], [diag2]);
+    setCells(['m10-c5'], [off2]);
+    setCells(['m10-c6'], [off1]);
+    setCells(['m10-c7'], [off2]);
+    setCells(['m10-c8'], [diag3]);
+    m10Expected = [kAns10];
+    setSolutionHTML('m10-sol',
+      `<p>Para que la matriz sea simétrica, el elemento (1,2) debe ser igual al (2,1): ${expr12} = ${expr21} → k = ${kAns10}.</p>`);
+
+    /* --- m11: inversa 2x2 (matriz unimodular, det = 1 garantizado) --- */
+    const m11m = generateUnimodular(2, 3, 2);
+    setCells(['m11-B0','m11-B1','m11-B2','m11-B3'], m11m);
+    const m11inv = inverse2(m11m);
+    m11Expected = m11inv;
+    setSolutionHTML('m11-sol',
+      `<p>det(B) = ${det2(m11m)}. Para 2×2: B^-1 = (1/det)·[[d,−b],[−c,a]] = [[${m11inv[0]},${m11inv[1]}],[${m11inv[2]},${m11inv[3]}]].</p>`);
+
+    /* --- m12: inversa 3x3 (matriz unimodular, det = 1 garantizado) --- */
+    const m12m = generateUnimodular(3, 4, 2);
+    setCells(['m12-C0','m12-C1','m12-C2','m12-C3','m12-C4','m12-C5','m12-C6','m12-C7','m12-C8'], m12m);
+    const m12r = inverse3(m12m);
+    m12Expected = m12r.inv;
+    setSolutionHTML('m12-sol',
+      `<p>det(C) = ${m12r.dt}.</p>` +
+      `<p>Matriz de cofactores: [[${m12r.cof[0]}, ${m12r.cof[1]}, ${m12r.cof[2]}], [${m12r.cof[3]}, ${m12r.cof[4]}, ${m12r.cof[5]}], [${m12r.cof[6]}, ${m12r.cof[7]}, ${m12r.cof[8]}]].</p>` +
+      `<p>Adjunta = C^-1 = [[${m12Expected[0]}, ${m12Expected[1]}, ${m12Expected[2]}], [${m12Expected[3]}, ${m12Expected[4]}, ${m12Expected[5]}], [${m12Expected[6]}, ${m12Expected[7]}, ${m12Expected[8]}]].</p>`);
+
+    /* --- m13: producto D(2x3)·E(3x2) aleatorio --- */
+    const d13 = Array.from({length:6}, () => randInt(-5,5));
+    const e13 = Array.from({length:6}, () => randInt(-5,5));
+    setCells(['m13-D0','m13-D1','m13-D2','m13-D3','m13-D4','m13-D5'], d13);
+    setCells(['m13-E0','m13-E1','m13-E2','m13-E3','m13-E4','m13-E5'], e13);
+    m13Expected = multiplyMatrices(d13, e13, 2, 3, 2);
+    setSolutionHTML('m13-sol',
+      `<p>D es 2×3 y E es 3×2, así que D·E es 2×2. Fila 1: (${d13[0]}·${e13[0]}+${d13[1]}·${e13[2]}+${d13[2]}·${e13[4]}, ${d13[0]}·${e13[1]}+${d13[1]}·${e13[3]}+${d13[2]}·${e13[5]}) = (${m13Expected[0]}, ${m13Expected[1]}). ` +
+      `Fila 2: (${d13[3]}·${e13[0]}+${d13[4]}·${e13[2]}+${d13[5]}·${e13[4]}, ${d13[3]}·${e13[1]}+${d13[4]}·${e13[3]}+${d13[5]}·${e13[5]}) = (${m13Expected[2]}, ${m13Expected[3]}).</p>`);
+
+    /* --- p1: sistema con parámetro k (no tiene solución cuando k=1) --- */
+    const p1v = randChoiceNoRepeat(p1Variants, 'p1');
+    setCells(['p1-A'], [p1v.A]);
+    setCells(['p1-B'], [p1v.B]);
+    setSolutionHTML('p1-sol',
+      `<p><b>Paso 1:</b> R2 − 2R1 → y − z = ${p1v.B - 2*p1v.A} (no depende de k).</p>` +
+      `<p><b>Paso 2:</b> R3 − R1 → (k−1)z = k−${p1v.A}.</p>` +
+      `<p><b>Paso 3:</b> si k=1: 0·z = ${1-p1v.A}, contradicción → sin solución. Si k≠1: z queda determinado, y luego x, y también → solución única.</p>`);
+
+    /* --- p2: sistema con parámetro k (infinitas soluciones cuando k=1) --- */
+    const p2v = randChoiceNoRepeat(p2Variants, 'p2');
+    setCells(['p2-A'], [p2v.A]);
+    setCells(['p2-B'], [p2v.B]);
+    setSolutionHTML('p2-sol',
+      `<p><b>Paso 1:</b> R2 − 2R1 → y − z = ${p2v.B - 2*p2v.A} (no depende de k).</p>` +
+      `<p><b>Paso 2:</b> R3 − R1 → (k−1)z = k−${p2v.A}.</p>` +
+      `<p><b>Paso 3:</b> si k=1: 0·z = 0, siempre cierto → infinitas soluciones (una variable libre). Si k≠1: z queda determinado de forma única → solución única.</p>`);
+
+    /* --- a1 a a5: problemas de aplicación (banco de variantes con enunciado propio) --- */
+    applyApplicationVariant('a1', randChoiceNoRepeat(a1Variants, 'a1'));
+    applyApplicationVariant('a2', randChoiceNoRepeat(a2Variants, 'a2'));
+    applyApplicationVariant('a3', randChoiceNoRepeat(a3Variants, 'a3'));
+    applyApplicationVariant('a4', randChoiceNoRepeat(a4Variants, 'a4'), true);
+    applyApplicationVariant('a5', randChoiceNoRepeat(a5Variants, 'a5'));
+    applyApplicationVariant('a6', randChoiceNoRepeat(a6Variants, 'a6'));
+    applyApplicationVariant('a7', randChoiceNoRepeat(a7Variants, 'a7'));
+    applyApplicationVariant('a8', randChoiceNoRepeat(a8Variants, 'a8'));
+    applyApplicationVariant('a9', randChoiceNoRepeat(a9Variants, 'a9'));
+    applyApplicationVariant('a10', randChoiceNoRepeat(a10Variants, 'a10'));
+    applyApplicationVariant('a11', randChoiceNoRepeat(a11Variants, 'a11'));
+    applyApplicationVariant('a12', randChoiceNoRepeat(a12Variants, 'a12'));
+    applyApplicationVariant('a13', randChoiceNoRepeat(a13Variants, 'a13'));
+    applyApplicationVariant('a14', randChoiceNoRepeat(a14Variants, 'a14'));
+    applyApplicationVariant('a15', randChoiceNoRepeat(a15Variants, 'a15'));
+    applyApplicationVariant('a16', randChoiceNoRepeat(a16Variants, 'a16'));
+    applyApplicationVariant('a17', randChoiceNoRepeat(a17Variants, 'a17'));
+    applyApplicationVariant('a18', randChoiceNoRepeat(a18Variants, 'a18'));
+    applyApplicationVariant('a19', randChoiceNoRepeat(a19Variants, 'a19'));
+    applyApplicationVariant('a20', randChoiceNoRepeat(a20Variants, 'a20'));
+
+    document.getElementById('scoreBadge').textContent = `Puntaje: 0/${TOTAL_QUESTIONS}`;
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function applyApplicationVariant(qid, variantOrPool, isProduction){
+    // Si la variante trae una función generate(), la ejecutamos para obtener
+    // un problema con números NUEVOS cada vez (aunque el enunciado base sea
+    // el mismo, los datos numéricos cambian en cada llamada).
+    const variant = typeof variantOrPool.generate === 'function' ? variantOrPool.generate() : variantOrPool;
+
+    if(isProduction){
+      document.getElementById(qid + '-problem-block').innerHTML = variant.blockHTML;
+    } else {
+      document.getElementById(qid + '-problem-text').textContent = variant.text;
+      if(variant.labels){
+        const lx = document.getElementById(qid+'-labelx'), ly = document.getElementById(qid+'-labely'), lz = document.getElementById(qid+'-labelz');
+        if(lx) lx.textContent = variant.labels[0];
+        if(ly) ly.textContent = variant.labels[1];
+        if(lz) lz.textContent = variant.labels[2];
+      }
+    }
+    // Nota: asignamos directamente a las variables `let` correspondientes
+    // (declaradas arriba) en vez de a `window[...]`, ya que las variables
+    // `let`/`const` de nivel superior de un <script> NO son propiedades de
+    // `window`; los botones "Verificar" (onclick="checkMatrix('a1', a1Expected)")
+    // resuelven el identificador léxico, así que debe ser esta misma variable.
+    switch(qid){
+      case 'a1': a1Expected = variant.matrix; a1Solution = variant.sol; break;
+      case 'a2': a2Expected = variant.matrix; a2Solution = variant.sol; break;
+      case 'a3': a3Expected = variant.matrix; a3Solution = variant.sol; break;
+      case 'a4': a4Expected = variant.matrix; a4Solution = variant.sol; break;
+      case 'a5': a5Expected = variant.matrix; a5Solution = variant.sol; break;
+      case 'a6': a6Expected = variant.matrix; a6Solution = variant.sol; break;
+      case 'a7': a7Expected = variant.matrix; a7Solution = variant.sol; break;
+      case 'a8': a8Expected = variant.matrix; a8Solution = variant.sol; break;
+      case 'a9': a9Expected = variant.matrix; a9Solution = variant.sol; break;
+      case 'a10': a10Expected = variant.matrix; a10Solution = variant.sol; break;
+      case 'a11': a11Expected = variant.matrix; a11Solution = variant.sol; break;
+      case 'a12': a12Expected = variant.matrix; a12Solution = variant.sol; break;
+      case 'a13': a13Expected = variant.matrix; a13Solution = variant.sol; break;
+      case 'a14': a14Expected = variant.matrix; a14Solution = variant.sol; break;
+      case 'a15': a15Expected = variant.matrix; a15Solution = variant.sol; break;
+      case 'a16': a16Expected = variant.matrix; a16Solution = variant.sol; break;
+      case 'a17': a17Expected = variant.matrix; a17Solution = variant.sol; break;
+      case 'a18': a18Expected = variant.matrix; a18Solution = variant.sol; break;
+      case 'a19': a19Expected = variant.matrix; a19Solution = variant.sol; break;
+      case 'a20': a20Expected = variant.matrix; a20Solution = variant.sol; break;
+    }
+    setSolutionHTML(qid + '-sol', variant.html);
+  }
+
+  /* ============================================================
+     REINICIO DEL ESTADO DEL EXAMEN (para "Nuevo examen")
+     ============================================================ */
+
+  function resetExamState(){
+    for(const key in results) delete results[key];
+
+    document.querySelectorAll('input.cell, .var-inputs input, .var-input-group input').forEach(inp => {
+      inp.value = '';
+    });
+    document.querySelectorAll('input[type="radio"]').forEach(r => { r.checked = false; });
+    document.querySelectorAll('.feedback').forEach(fb => { fb.textContent = ''; fb.className = 'feedback'; });
+    document.querySelectorAll('.solution').forEach(sol => { sol.classList.remove('open'); });
+
+    document.getElementById('finalScoreText').textContent = `0 / ${TOTAL_QUESTIONS}`;
+    document.getElementById('finalPct').textContent = '0%';
+    document.getElementById('finalComment').textContent = '';
+    document.getElementById('answeredCount').textContent = '';
+
+    updateScoreBadge();
+  }
+
+  /* ============================================================
+     NAVEGACIÓN POR TECLADO ENTRE CELDAS (flechas + Enter)
+     Mejora la usabilidad en iPad y otros dispositivos táctiles.
+     ============================================================ */
+
+  function setupKeyboardNavigation(){
+    const groups = [];
+
+    document.querySelectorAll('.matrix-cells').forEach(grid => {
+      const inputs = Array.from(grid.querySelectorAll('input.cell'));
+      if(inputs.length){
+        const colTracks = getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).filter(Boolean);
+        const cols = colTracks.length || inputs.length;
+        groups.push({ inputs, cols });
+      }
+    });
+
+    document.querySelectorAll('.var-inputs').forEach(row => {
+      const inputs = Array.from(row.querySelectorAll('input'));
+      if(inputs.length){
+        groups.push({ inputs, cols: inputs.length });
+      }
+    });
+
+    document.querySelectorAll('input.cell').forEach(inp => {
+      if(!inp.closest('.matrix-cells')){
+        groups.push({ inputs: [inp], cols: 1 });
+      }
+    });
+
+    document.querySelectorAll('.var-input-group input').forEach(inp => {
+      const alreadyGrouped = groups.some(g => g.inputs.includes(inp));
+      if(!alreadyGrouped){
+        groups.push({ inputs: [inp], cols: 1 });
+      }
+    });
+
+    groups.forEach(group => {
+      const { inputs, cols } = group;
+      inputs.forEach((inp, idx) => {
+        inp.addEventListener('keydown', (e) => {
+          let target = null;
+          let handled = false;
+
+          if(e.key === 'ArrowRight'){ target = inputs[idx + 1]; handled = true; }
+          else if(e.key === 'ArrowLeft'){ target = inputs[idx - 1]; handled = true; }
+          else if(e.key === 'ArrowDown'){ target = inputs[idx + cols]; handled = true; }
+          else if(e.key === 'ArrowUp'){ target = inputs[idx - cols]; handled = true; }
+          else if(e.key === 'Enter'){
+            handled = true;
+            target = inputs[idx + 1];
+            if(!target){
+              const question = inp.closest('.question');
+              if(question){
+                const verifyBtn = question.querySelector('.btn:not(.secondary)');
+                if(verifyBtn) verifyBtn.click();
+              }
+            }
+          }
+
+          if(handled){
+            e.preventDefault();
+            if(target){
+              target.focus();
+              target.select();
+            }
+          }
+        });
+      });
+    });
+  }
+
+  /* ============================================================
+     COLOR POR SECCIÓN (asigna clases sec-a/b/c/d según el título
+     de sección más cercano; solo necesita ejecutarse una vez,
+     ya que la estructura del examen no cambia entre regeneraciones)
+     ============================================================ */
+
+  function colorizeSections(){
+    const secMap = { 'Sección A': 'sec-a', 'Sección B': 'sec-b', 'Sección C': 'sec-c', 'Sección D': 'sec-d' };
+    let currentClass = null;
+    document.querySelectorAll('.page > *').forEach(el => {
+      if(el.classList.contains('section-title')){
+        currentClass = null;
+        for(const key in secMap){
+          if(el.textContent.trim().startsWith(key)){ currentClass = secMap[key]; break; }
+        }
+        if(currentClass) el.classList.add(currentClass);
+      } else if(el.classList.contains('question') && currentClass){
+        el.classList.add(currentClass);
+        const qnum = el.querySelector('.q-number');
+        if(qnum) qnum.classList.add(currentClass);
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    generateNewExam();
+    setupKeyboardNavigation();
+    colorizeSections();
+  });
+</script>
+</body>
+</html>
